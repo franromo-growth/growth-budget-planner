@@ -1,0 +1,240 @@
+"""From curves and values to a plan: which campaigns move, and how far.
+
+The rule is the textbook one: money should go where the next euro returns
+most. What this module adds is restraint. A campaign moves only when the data
+says so with a stated probability; the rest stay where they are.
+
+Every "return" here is value attributed by the CRM to the campaign's last
+click, per euro spent. It is not incremental value.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass, field
+
+from .curves import Curve, Weeks, fit_elasticity, level, resample
+
+
+@dataclass
+class Item:
+    """What the plan needs to know about one campaign."""
+
+    key: str
+    channel: str
+    market: str
+    weeks: Weeks
+    current: float  # euros a day now
+    low: float  # observed range of spend, euros a day
+    high: float
+    value: float  # value of one lead, before the channel ratio
+    value_spread: float = 0.0
+    fixed: str = ""  # reason the campaign is not moved, if any
+    # filled in by `decide`
+    curve: Curve | None = None
+    value_used: float = 0.0
+    average_return: float = 0.0
+    next_euro_return: float = 0.0
+    next_euro_low: float = 0.0
+    next_euro_high: float = 0.0
+    probability_above: float = 0.5
+    decision: str = "keep"
+    planned: float = 0.0
+    draws: list = field(default_factory=list)  # (a, b, value) per draw
+
+
+@dataclass
+class Plan:
+    items: list[Item]
+    elasticity: dict  # channel -> (point, low, high, campaigns)
+    ratio: dict  # channel -> (raw, used, wins, expected wins)
+    reference: float  # next-euro return of the movable budget as a whole
+    budget: float
+    moved: float  # euros a day that change campaign
+    gain: float  # value a day, planned minus current
+    gain_low: float
+    gain_high: float
+    gain_probability: float
+    value_now: float
+
+
+def quantile(values: list[float], q: float) -> float:
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * q
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+def _value_per_day(curve: Curve, value: float, spend: float) -> float:
+    return value * curve.leads_per_day(spend)
+
+
+def decide(items: list[Item], wins: dict, config: dict, rng: random.Random, draws: int) -> Plan:
+    """`wins` maps channel -> (won deals, deals expected from the lead values)."""
+    settings = config["plan"]
+    channels: dict[str, list[Item]] = {}
+    for item in items:
+        channels.setdefault(item.channel, []).append(item)
+
+    # Point estimates.
+    prior = config["value"]["ratio_prior_deals"]
+    ratio = {}
+    for channel in channels:
+        won, expected = wins.get(channel, (0, 0.0))
+        raw = won / expected if expected else 1.0
+        ratio[channel] = (raw, (won + prior) / (expected + prior), won, expected)
+    elasticity_point = {}
+    for channel, members in channels.items():
+        b = fit_elasticity([m.weeks for m in members])
+        elasticity_point[channel] = b
+        for m in members:
+            m.curve = Curve(level(m.weeks, b), b)
+            m.value_used = m.value * ratio[channel][1]
+            m.average_return = _value_per_day(m.curve, m.value_used, m.current) / m.current
+            m.next_euro_return = m.value_used * m.curve.next_euro(m.current)
+
+    # Draws: every source of doubt the plan knows about, redrawn together.
+    markets = sorted({item.market for item in items})
+    spread = {
+        market: sum(i.value_spread for i in items if i.market == market)
+        / sum(1 for i in items if i.market == market)
+        for market in markets
+    }
+    b_draws: dict[str, list] = {channel: [] for channel in channels}
+    for item in items:
+        item.draws = []
+    for _ in range(draws):
+        market_factor = {m: math.exp(rng.gauss(0.0, spread[m])) for m in markets}
+        for channel, members in channels.items():
+            redrawn = resample([m.weeks for m in members], rng)
+            b = fit_elasticity(redrawn)
+            b_draws[channel].append(b)
+            won, expected = wins.get(channel, (0, 0.0))
+            channel_ratio = rng.gammavariate(won + prior, 1.0) / (expected + prior)
+            for m, weeks in zip(members, redrawn, strict=True):
+                value = m.value * channel_ratio * market_factor[m.market]
+                m.draws.append((level(weeks, b), b, value))
+    elasticity = {
+        channel: (
+            elasticity_point[channel],
+            quantile(b_draws[channel], 0.1),
+            quantile(b_draws[channel], 0.9),
+            len(channels[channel]),
+        )
+        for channel in channels
+    }
+
+    # The yardstick: the next-euro return of all the budget that can move.
+    movable = [i for i in items if not i.fixed]
+
+    def reference(pick) -> float:
+        return sum(pick(i) * i.current for i in movable) / sum(i.current for i in movable)
+
+    point_reference = reference(lambda i: i.next_euro_return)
+    above = dict.fromkeys((i.key for i in items), 0)
+    for d in range(draws):
+
+        def draw_return(i: Item, d=d) -> float:
+            a, b, value = i.draws[d]
+            return value * a * b * i.current ** (b - 1)
+
+        ref = reference(draw_return)
+        for i in items:
+            above[i.key] += draw_return(i) > ref
+    for i in items:
+        returns = [v * a * b * i.current ** (b - 1) for a, b, v in i.draws]
+        i.next_euro_low, i.next_euro_high = quantile(returns, 0.1), quantile(returns, 0.9)
+        i.probability_above = above[i.key] / draws
+        if i.fixed:
+            i.decision = "fixed"
+        elif i.probability_above >= settings["evidence"]:
+            i.decision = "increase"
+        elif i.probability_above <= 1 - settings["evidence"]:
+            i.decision = "decrease"
+        else:
+            i.decision = "no evidence"
+        i.planned = i.current
+
+    # One step, inside the spend each campaign has actually seen.
+    step = settings["step"]
+    room = {
+        i.key: max(0.0, min(i.current * (1 + step), i.high) - i.current)
+        for i in items
+        if i.decision == "increase"
+    }
+    release = {
+        i.key: max(0.0, i.current - max(i.current * (1 - step), i.low))
+        for i in items
+        if i.decision == "decrease"
+    }
+    moved = min(sum(room.values()), sum(release.values()))
+    if moved > 0:
+        for i in items:
+            if i.key in room:
+                i.planned = i.current + moved * room[i.key] / sum(room.values())
+            if i.key in release:
+                i.planned = i.current - moved * release[i.key] / sum(release.values())
+
+    def total(spend_of, curve_of) -> float:
+        return sum(_value_per_day(*curve_of(i), spend_of(i)) for i in items)
+
+    def point_curve(i):
+        return i.curve, i.value_used
+
+    value_now = total(lambda i: i.current, point_curve)
+    gain = total(lambda i: i.planned, point_curve) - value_now
+    gains = []
+    for d in range(draws):
+
+        def curve_of(i, d=d):
+            a, b, value = i.draws[d]
+            return Curve(a, b), value
+
+        gains.append(total(lambda i: i.planned, curve_of) - total(lambda i: i.current, curve_of))
+    return Plan(
+        items=items,
+        elasticity=elasticity,
+        ratio=ratio,
+        reference=point_reference,
+        budget=sum(i.current for i in items),
+        moved=moved,
+        gain=gain,
+        gain_low=quantile(gains, 0.1),
+        gain_high=quantile(gains, 0.9),
+        gain_probability=sum(g > 0 for g in gains) / draws,
+        value_now=value_now,
+    )
+
+
+def items_from(data, config: dict, leads: str = "crm") -> tuple[list[Item], dict]:
+    """Turn the dataset into plan items. `leads` picks the CRM's count or the platform's."""
+    settings = config["plan"]
+    items, wins = [], {}
+    for c in data.campaigns.values():
+        fixed = ""
+        if c.channel in settings["fixed_channels"]:
+            fixed = "brand search follows demand; whether to bid is a test, not a budget"
+        elif c.leads_per_week < settings["min_leads_per_week"]:
+            fixed = (
+                f"under {settings['min_leads_per_week']:g} lead a week: too little to fit a curve"
+            )
+        weeks = [(w.spend, w.leads if leads == "crm" else w.platform_leads) for w in c.weeks]
+        items.append(
+            Item(
+                c.campaign_id,
+                c.channel,
+                c.market,
+                weeks,
+                c.current_spend,
+                c.low,
+                c.high,
+                c.value_per_lead,
+                c.value_spread,
+                fixed,
+            )
+        )
+        won, expected = wins.get(c.channel, (0, 0.0))
+        wins[c.channel] = (won + c.mature_wins, expected + c.mature_expected_wins)
+    return items, wins
