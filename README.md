@@ -25,34 +25,41 @@ response curves are known, so the plan can be scored
 
 | Question | Answer in the committed report |
 |---|---|
-| How many campaigns should move? | 15 of 31. 8 show no evidence, 7 are not moved on principle |
-| How much money changes hands? | 77 € a day, 3.8 % of the budget |
-| What is it expected to bring? | +1.6 % attributed contract value (+1.1 % to +2.2 %), same total spend |
-| How far is the average from the next euro? | Brand search: 3.77 € on average, 1.18 € on the next euro |
+| How many campaigns should move? | 14 of 31. 10 show no evidence, 7 are not moved on principle |
+| How much money changes hands? | 67 € a day, 3.3 % of the budget |
+| What does the plan expect? | +1.3 % attributed contract value (+0.8 % to +1.9 %), same total spend |
+| How far is the average from the next euro? | Brand search: 4.28 € on average, 1.33 € on the next euro |
 | Should the total budget grow? | No. The next euro pays back in 21 months, against a limit of 18 months |
-| How long until the change can be seen? | About 11 weeks for the raised campaigns |
+| How long until the change can be judged? | About 32 weeks for the raised campaigns |
 
-Scored against the truth the planner never reads:
+Scored against the true curves and the true value of a lead, which the
+planner never reads:
 
 | Check | Result |
 |---|---|
-| Moves in the right direction | 14 of the 15 campaigns moved |
-| Gain the plan expects | +1.58 % |
-| Gain the plan really delivers | +1.22 % |
-| Best possible plan under the same limits | +1.56 % |
-| Shortcut: sort by average return, brand held out | +1.16 % |
-| Shortcut: sort by average return, brand included | +1.31 % |
+| Moves in the right direction | 13 of 14 |
+| Gain the plan expects | +1.32 % |
+| Gain the plan really delivers | +0.92 % |
+| Best possible plan under the same limits | +1.32 % |
+| Shortcut: sort by average return, brand held out | +0.93 % |
+| Shortcut: sort by average return, brand included | +1.81 % |
 
-Two results here are not flattering, and they are the point:
+Several results here are not flattering, and they are the point:
 
-- **The shortcut ties with the curves.** Sorting by average return picks
-  nearly the same winners. The curves add the size of the gain with a
-  range, the answer on the total budget and the list of campaigns nobody
-  should touch yet.
-- **The method overpromises when spend follows demand.** Rerun on simulated
-  companies where budgets rise with demand, as they usually do, the plan
-  expects +3.63 % and delivers +1.62 %. The direction of the moves holds;
-  the promised size does not.
+- **The plan delivers less than it expects.** +0.92 % against +1.32 % here,
+  and the committed data is a lucky draw: on eight other random versions of
+  the same company it delivers +0.49 % against +0.87 % expected.
+- **The shortcut does as well as the curves, or better.** Sorting by average
+  return picks much the same winners (+0.93 % here, +0.70 % on the other
+  versions). The curves do not give a better ranking. They give the size of
+  the gain, the answer on the total budget and the list of campaigns the
+  data cannot rank.
+- **The value of a lead by channel is the weak input.** The correction goes
+  the right way and stops short: Meta's leads are valued at 0.73 of their
+  profile where the truth is 0.47.
+- **The method overpromises most when spend follows demand.** Rerun on
+  simulated companies where budgets rise with demand, the plan expects
+  +2.20 % and delivers +1.20 %.
 
 ![Average and next-euro return by channel](reports/average_vs_next_euro.svg)
 
@@ -84,9 +91,10 @@ python -m unittest discover -s tests
    shared by its markets; one level a per campaign. Fitted on counts, so
    weeks with zero leads are used as they are.
 3. **Value.** Each lead is valued by market, company size and email type
-   with the output of `crm-to-bidding`, the first repo of this set.
-   A cautious ratio per channel corrects for channels whose leads close
-   better or worse than their profile suggests.
+   with the output of `crm-to-bidding`, the first repo of this set. A ratio
+   per channel, measured in two steps (lead to MQL, MQL to won deal),
+   corrects for channels whose leads close better or worse than their
+   profile suggests.
 4. **Doubt.** The history is redrawn 300 times in blocks of a quarter,
    together with the value of a lead and the channel ratio. Every range in
    the report comes from those draws.
@@ -98,15 +106,16 @@ python -m unittest discover -s tests
    the current budget and 20 % more?
 7. **Afterwards.** What to expect in six weeks, how long the change takes
    to show, and what would undo it.
-8. **Score.** Against Tallybrook's true curves, against the shortcut, and
-   on simulated companies where the method's assumptions fail.
+8. **Score.** Against Tallybrook's true curves and lead values, against the
+   shortcut, on eight other random versions of the data, and on simulated
+   companies where the method's assumptions fail.
 
 ## Input data
 
-Six CSV files described in [docs/data_contract.md](docs/data_contract.md).
-The planner uses four of them: `campaigns.csv`, `daily_performance.csv`,
-`leads.csv` and `funnel_events.csv`, plus `platform_conversions.csv` for the
-comparison with platform counts. The value file is the `values.csv` that
+The CSV files described in [docs/data_contract.md](docs/data_contract.md).
+The planner reads five of them: `campaigns.csv`, `daily_performance.csv`,
+`leads.csv`, `funnel_events.csv` and, for the comparison with platform
+counts, `platform_conversions.csv`. It needs at least 52 weeks of history. The value file is the `values.csv` that
 `crm-to-bidding` writes. Settings are in [config.toml](config.toml).
 
 ## Method and decisions
@@ -133,6 +142,8 @@ the method, what each one costs and what was left out. The short version:
   already shows for nearly every search cannot.
 - **Spend that follows demand inflates the curves.** The report measures it
   on simulated data. It cannot correct it on real data.
+- **The expected gain is an upper figure.** It is computed on the same data
+  that picked the campaigns.
 - **No effects between channels**, no sales capacity, no creative fatigue.
 - **One step.** After a move, rerun with the new weeks before the next.
 - **Built and tested on synthetic data.** It has not been run on a live
@@ -152,7 +163,7 @@ the method, what each one costs and what was left out. The short version:
 | `data/synthetic/` | Tallybrook's data and its generator |
 | `data/inputs/values.csv` | Lead values from `crm-to-bidding` |
 | `reports/` | The committed report, plan and charts |
-| `tests/` | 59 tests, including the checks against the truth |
+| `tests/` | 63 tests, including the checks against the truth |
 
 ## Licence
 
