@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-label="Leads against spend: de_linkedin">
+<rect width="720" height="320" fill="#ffffff"/>
+<text x="16" y="26" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">Leads against spend: de_linkedin</text>
+<line x1="56" x2="700" y1="276.0" y2="276.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="48.0" y="280.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="end">0</text>
+<line x1="56" x2="700" y1="220.0" y2="220.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="48.0" y="224.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="end">3</text>
+<line x1="56" x2="700" y1="164.0" y2="164.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="48.0" y="168.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="end">7</text>
+<line x1="56" x2="700" y1="108.0" y2="108.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="48.0" y="112.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="end">10</text>
+<line x1="56" x2="700" y1="52.0" y2="52.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="48.0" y="56.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="end">13</text>
+<text x="217.0" y="298.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="middle">94 €</text>
+<text x="378.0" y="298.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="middle">188 €</text>
+<text x="539.0" y="298.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="middle">282 €</text>
+<text x="700.0" y="298.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="middle">376 €</text>
+<text x="700.0" y="314.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="end">spend a day</text>
+<text x="16.0" y="44.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="start">Leads a week</text>
+<polygon points="88.2,258.2 98.9,255.1 109.7,252.4 120.4,250.0 131.1,247.7 141.9,245.5 152.6,243.5 163.3,241.7 174.1,239.7 184.8,237.7 195.5,236.0 206.3,234.4 217.0,232.6 227.7,231.0 238.5,229.3 249.2,227.7 259.9,226.2 270.7,224.7 281.4,223.2 292.1,221.6 302.9,220.1 313.6,218.6 324.3,217.0 335.1,215.5 345.8,213.9 356.5,212.5 367.3,210.9 378.0,209.4 388.7,207.7 399.5,206.0 410.2,204.5 420.9,202.8 431.7,201.3 442.4,199.8 453.1,198.2 463.9,196.5 474.6,194.6 485.3,193.1 496.1,191.5 506.8,190.1 517.5,188.5 528.3,187.0 539.0,185.5 549.7,184.1 560.5,182.6 571.2,181.1 581.9,179.7 592.7,178.2 603.4,176.8 614.1,175.3 624.9,173.9 635.6,172.5 646.3,171.0 657.1,169.5 667.8,167.8 678.5,166.3 689.3,164.9 700.0,163.5 700.0,186.2 689.3,187.1 678.5,188.0 667.8,189.0 657.1,189.9 646.3,190.9 635.6,191.7 624.9,192.5 614.1,193.5 603.4,194.6 592.7,195.5 581.9,196.5 571.2,197.5 560.5,198.5 549.7,199.5 539.0,200.5 528.3,201.5 517.5,202.5 506.8,203.4 496.1,204.6 485.3,205.7 474.6,206.8 463.9,207.9 453.1,209.0 442.4,210.3 431.7,211.5 420.9,212.7 410.2,214.0 399.5,215.2 388.7,216.6 378.0,217.9 367.3,219.3 356.5,220.7 345.8,222.0 335.1,223.4 324.3,224.9 313.6,226.4 302.9,228.0 292.1,229.6 281.4,231.2 270.7,232.8 259.9,234.5 249.2,236.1 238.5,237.8 227.7,239.6 217.0,241.4 206.3,243.2 195.5,245.1 184.8,247.0 174.1,249.1 163.3,251.1 152.6,253.1 141.9,255.2 131.1,257.4 120.4,259.6 109.7,261.9 98.9,264.3 88.2,266.7" fill="#0969da" fill-opacity="0.12"/>
+<circle cx="396.3" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="392.9" cy="106.3" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="376.9" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="320.0" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="383.6" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="281.4" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="302.4" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="419.4" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="384.0" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="380.5" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="359.7" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="349.8" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="388.9" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="391.7" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="457.7" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="398.9" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="417.7" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="461.9" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="396.5" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="351.2" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="342.8" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="407.0" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="418.9" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="476.6" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="376.0" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="394.4" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="412.9" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="411.9" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="381.5" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="430.4" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="479.3" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="337.8" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="392.5" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="459.0" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="379.1" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="487.2" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="412.7" cy="259.0" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="336.2" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="439.7" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="511.3" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="514.3" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="465.5" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="368.2" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="509.5" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="520.1" cy="157.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="563.8" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="652.3" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="556.0" cy="259.0" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="564.4" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="477.0" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="483.1" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="385.9" cy="259.0" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="283.3" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="337.1" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="259.6" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="350.4" cy="259.0" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="239.2" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="323.5" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="318.5" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="245.6" cy="191.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="276.0" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="265.2" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="238.1" cy="259.0" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="349.9" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="499.1" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="408.2" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="408.1" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="499.4" cy="140.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="543.2" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="524.8" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="558.1" cy="225.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="627.6" cy="157.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="444.3" cy="208.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="489.3" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="472.6" cy="242.1" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="543.5" cy="174.2" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<circle cx="452.4" cy="72.4" r="2.5" fill="#8c959f" fill-opacity="0.7"/>
+<polyline points="88.2,263.6 98.9,260.8 109.7,258.2 120.4,255.8 131.1,253.5 141.9,251.3 152.6,249.2 163.3,247.1 174.1,245.1 184.8,243.2 195.5,241.3 206.3,239.5 217.0,237.6 227.7,235.9 238.5,234.1 249.2,232.4 259.9,230.7 270.7,229.1 281.4,227.4 292.1,225.8 302.9,224.2 313.6,222.7 324.3,221.1 335.1,219.6 345.8,218.1 356.5,216.6 367.3,215.1 378.0,213.6 388.7,212.2 399.5,210.8 410.2,209.3 420.9,207.9 431.7,206.5 442.4,205.1 453.1,203.8 463.9,202.4 474.6,201.1 485.3,199.7 496.1,198.4 506.8,197.1 517.5,195.8 528.3,194.4 539.0,193.2 549.7,191.9 560.5,190.6 571.2,189.3 581.9,188.1 592.7,186.8 603.4,185.6 614.1,184.3 624.9,183.1 635.6,181.9 646.3,180.6 657.1,179.4 667.8,178.2 678.5,177.0 689.3,175.8 700.0,174.6" fill="none" stroke="#0969da" stroke-width="2"/>
+<line x1="497.7" x2="497.7" y1="52" y2="276" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="492.7" y="64.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">now</text>
+<line x1="449.6" x2="449.6" y1="52" y2="276" stroke="#cf222e" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="454.6" y="64.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#cf222e" text-anchor="start">planned</text>
+</svg>
