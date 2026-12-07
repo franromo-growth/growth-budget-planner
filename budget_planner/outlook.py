@@ -12,8 +12,8 @@ def payback(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
 
     Every campaign is scaled alike. The next euro of the whole budget returns
     the spend-weighted mean of the campaigns' next-euro returns. A contract
-    pays its annual value over twelve months, at the gross margin, after the
-    time a lead takes to close.
+    pays its annual value month by month, at the gross margin, after the time
+    a lead takes to close. Beyond twelve months it is assumed to renew.
     """
     settings = config["payback"]
     wait = median_days_to_win / 30.4
@@ -68,8 +68,9 @@ def watch(plan: Plan, config: dict) -> list[dict]:
 
     Lead counts are small and a step is 15 %, so the change is slow to show.
     For each group (campaigns raised, campaigns lowered) this gives the leads
-    expected over the watch period with their range, and the number of weeks
-    before the change stands out from chance.
+    expected over the watch period with their range, and two waits: the weeks
+    after which the change is as likely seen as missed, and the weeks after
+    which it is seen four times out of five.
     """
     weeks = config["check"]["weeks"]
     out = []
@@ -92,7 +93,9 @@ def watch(plan: Plan, config: dict) -> list[dict]:
                 expected=expected,
                 low=max(0.0, expected - spread),
                 high=expected + spread,
+                # Equal stretches before and after the move, compared as counts.
                 weeks_to_see=1.2816**2 * (after + before) / (after - before) ** 2,
+                weeks_to_be_sure=2.1232**2 * (after + before) / (after - before) ** 2,
             )
         )
     return out

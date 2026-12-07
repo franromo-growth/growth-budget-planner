@@ -6,12 +6,12 @@ Every return in this report is annual contract value that the CRM attributes to 
 
 ## In short
 
-- Of 31 campaigns, the data supports moving 15: 10 up and 5 down. 8 show no evidence either way and 7 are not moved on principle. 77 € a day changes hands, 3.8 % of the budget.
-- Expected effect with the same total spend: +1.6 % attributed contract value (+1.1 % to +2.2 %), about 14,841 € a year. It is a small, low-risk gain, not a transformation.
-- Google Search, brand has the best average return, 3.77 € per euro, but its next euro returns 1.18 €: the average overstates what more budget would bring by a factor of 3.2. Across channels the factor runs from 1.3 to 3.2.
+- Of 31 campaigns, the data supports moving 14: 9 up and 5 down. 10 show no evidence either way and 7 are not moved on principle. 67 € a day changes hands, 3.3 % of the budget.
+- Expected effect with the same total spend: +1.3 % attributed contract value (+0.8 % to +1.9 %), about 12,455 € a year. It is a small gain, and an upper figure: scored against the truth the plan delivers less than it expects (section 8).
+- Google Search, brand has the best average return, 4.28 € per euro, but its next euro returns 1.33 €: the average overstates what more budget would bring by a factor of 3.2. Across channels the factor runs from 1.3 to 3.2.
 - The average euro pays back in 13 months. The next euro takes 21 (18 to 24), beyond the 18-month limit. The case for growing the total budget is not there.
-- The moves are too small to judge quickly: the extra leads take about 11 weeks to stand out from chance. Section 6 says what to watch meanwhile and what would undo them.
-- Where the method is weakest (spend follows demand): it promised +3.6 % and delivered +1.6 %. The direction of the moves held; the size of the promise did not. Section 8.
+- The moves are too small to judge quickly: the extra leads need about 32 weeks for a reliable read. Section 6 says what to watch meanwhile and what would undo them.
+- Scored against the true curves and the true value of a lead, the plan delivers +0.92 % and moves 13 of 14 campaigns in the right direction. Sorting campaigns by average return delivers +0.93 %. Section 8 says what the curves add and what they do not.
 
 ## 1. The average euro and the next euro
 
@@ -21,12 +21,12 @@ The average return says what a campaign has done with all its budget. The next-e
 
 | Channel | Campaigns | Spend a day | Average euro returns | Next euro returns |
 |---|---|---|---|---|
-| Google Search, brand | 6 | 112 € | 3.77 € | 1.18 € |
-| Performance Max | 6 | 310 € | 1.37 € | 1.04 € |
-| Google Search, generic | 6 | 616 € | 1.35 € | 0.82 € |
-| Meta | 6 | 298 € | 1.32 € | 0.89 € |
-| Microsoft Search | 1 | 66 € | 1.18 € | 0.94 € |
-| LinkedIn | 6 | 619 € | 0.68 € | 0.47 € |
+| Google Search, brand | 6 | 112 € | 4.28 € | 1.33 € |
+| Google Search, generic | 6 | 616 € | 1.38 € | 0.84 € |
+| Performance Max | 6 | 310 € | 1.28 € | 0.98 € |
+| Microsoft Search | 1 | 66 € | 1.17 € | 0.93 € |
+| Meta | 6 | 298 € | 1.16 € | 0.78 € |
+| LinkedIn | 6 | 619 € | 0.72 € | 0.50 € |
 
 ## 2. How leads respond to spend
 
@@ -34,12 +34,12 @@ For each channel, the elasticity: the percentage of extra leads that 1 % more sp
 
 | Channel | Elasticity | 80 % range | Campaigns behind it |
 |---|---|---|---|
-| Google Search, brand | 0.31 | 0.16 to 0.47 | 6 |
-| Google Search, generic | 0.61 | 0.52 to 0.70 | 6 |
-| Performance Max | 0.76 | 0.64 to 0.89 | 6 |
-| Meta | 0.67 | 0.52 to 0.77 | 6 |
-| LinkedIn | 0.70 | 0.54 to 0.83 | 6 |
-| Microsoft Search | 0.80 | 0.47 to 1.16 | 1 (nothing to borrow from) |
+| Google Search, brand | 0.31 | 0.13 to 0.45 | 6 |
+| Google Search, generic | 0.61 | 0.52 to 0.72 | 6 |
+| Performance Max | 0.76 | 0.63 to 0.90 | 6 |
+| Meta | 0.67 | 0.53 to 0.80 | 6 |
+| LinkedIn | 0.70 | 0.56 to 0.82 | 6 |
+| Microsoft Search | 0.80 | 0.47 to 1.15 | 1 (nothing to borrow from) |
 
 One campaign as an example. Each dot is a week, the line is the curve and the band its 80 % range: `de_linkedin`.
 
@@ -47,87 +47,87 @@ One campaign as an example. Each dot is a week, the line is the curve and the ba
 
 ## 3. What a lead is worth, by channel
 
-A lead's value comes from `crm-to-bidding`, by market, company size and email type. That value does not know the channel, so here each channel's won deals are compared with the deals its lead values predicted. The raw ratio rests on a few dozen deals and is mostly noise, so it is pulled towards 1 with the weight of 30 deals before it is used.
+A lead's value comes from `crm-to-bidding`, by market, company size and email type. That value does not know the channel, and channels differ: the same profile of lead closes more often from one channel than from another. So what happened is compared with what the lead values predicted, in two steps. Lead to MQL (a lead that marketing has qualified) has hundreds of records per channel and is measured well. MQL to won deal has a few dozen and is pulled towards 1 with the weight of 30 records. The ratio used is the product of the two.
 
-| Channel | Deals won | Deals predicted | Raw ratio | Ratio used |
-|---|---|---|---|---|
-| Google Search, brand | 24 | 24.1 | 1.00 | 1.00 |
-| Google Search, generic | 54 | 48.4 | 1.12 | 1.07 |
-| Performance Max | 25 | 31.2 | 0.80 | 0.90 |
-| Meta | 20 | 29.6 | 0.68 | 0.84 |
-| LinkedIn | 28 | 22.6 | 1.24 | 1.10 |
-| Microsoft Search | 3 | 3.8 | 0.78 | 0.98 |
+| Channel | MQLs seen | MQLs predicted | Deals won | Deals predicted | Ratio used |
+|---|---|---|---|---|---|
+| Google Search, brand | 534 | 401 | 24 | 32.5 | 1.13 |
+| Google Search, generic | 855 | 817 | 54 | 50.2 | 1.09 |
+| Performance Max | 456 | 534 | 25 | 26.3 | 0.84 |
+| Meta | 389 | 517 | 20 | 22.2 | 0.73 |
+| LinkedIn | 424 | 381 | 28 | 24.9 | 1.17 |
+| Microsoft Search | 60 | 61 | 3 | 3.7 | 0.97 |
 
 Only leads older than 90 days are counted, so that recent leads which have not had time to close do not drag the ratio down.
 
 ## 4. The plan
 
-A campaign moves only if the probability that its next euro beats the next euro of the movable budget as a whole (0.77 €) is at least 70 %, or at most 30 %. A move is one step of 15 %, kept inside the spend the campaign has actually seen. Total spend does not change.
+A campaign moves only if the probability that its next euro beats the next euro of the movable budget as a whole (0.75 €) is at least 70 %, or at most 30 %. A move is one step of 15 %, kept inside the spend the campaign has actually seen. Total spend does not change.
 
 | Campaign | Average euro | Next euro (80 % range) | Chance it beats the rest | Decision | Spend a day |
 |---|---|---|---|---|---|
-| `es_google_pmax` | 1.95 € | 1.48 € (0.94 to 2.20) | 97 % | Increase | 41 € → 48 € |
-| `it_google_pmax` | 1.81 € | 1.38 € (0.90 to 1.86) | 96 % | Increase | 30 € → 35 € |
-| `es_google_search_generic` | 1.83 € | 1.11 € (0.79 to 1.53) | 93 % | Increase | 74 € → 85 € |
-| `it_meta` | 1.65 € | 1.11 € (0.68 to 1.54) | 87 % | Increase | 40 € → 46 € |
-| `es_meta` | 1.62 € | 1.09 € (0.67 to 1.54) | 82 % | Increase | 41 € → 46 € |
-| `be_google_search_generic` | 1.79 € | 1.09 € (0.79 to 1.56) | 91 % | Increase | 46 € → 53 € |
-| `be_google_pmax` | 1.38 € | 1.05 € (0.70 to 1.54) | 84 % | Increase | 24 € → 27 € |
-| `fr_google_pmax` | 1.33 € | 1.01 € (0.69 to 1.44) | 84 % | Increase | 64 € → 73 € |
-| `de_microsoft_search` | 1.18 € | 0.94 € (0.52 to 1.63) | 74 % | Increase | 66 € → 75 € |
-| `it_google_search_generic` | 1.49 € | 0.90 € (0.62 to 1.24) | 71 % | Increase | 94 € → 109 € |
-| `fr_google_search_generic` | 1.13 € | 0.68 € (0.48 to 0.99) | 27 % | Decrease | 173 € → 154 € |
-| `it_linkedin` | 0.97 € | 0.68 € (0.44 to 0.99) | 26 % | Decrease | 43 €, already at the edge of what it has spent |
-| `es_linkedin` | 0.88 € | 0.62 € (0.39 to 0.88) | 20 % | Decrease | 63 € → 56 € |
-| `be_linkedin` | 0.76 € | 0.53 € (0.34 to 0.79) | 8 % | Decrease | 72 € → 65 € |
-| `fr_linkedin` | 0.60 € | 0.42 € (0.28 to 0.58) | 1 % | Decrease | 137 € → 122 € |
-| `de_linkedin` | 0.60 € | 0.42 € (0.26 to 0.60) | 0 % | Decrease | 258 € → 230 € |
-| `be_meta` | 1.36 € | 0.92 € (0.58 to 1.32) | 68 % | No evidence | 29 € |
-| `nl_google_pmax` | 1.14 € | 0.87 € (0.55 to 1.34) | 64 % | No evidence | 21 € |
-| `de_google_pmax` | 1.13 € | 0.87 € (0.59 to 1.28) | 64 % | No evidence | 130 € |
-| `nl_meta` | 1.21 € | 0.81 € (0.52 to 1.22) | 55 % | No evidence | 18 € |
-| `de_meta` | 1.19 € | 0.80 € (0.53 to 1.12) | 54 % | No evidence | 86 € |
-| `fr_meta` | 1.18 € | 0.80 € (0.48 to 1.13) | 47 % | No evidence | 85 € |
-| `de_google_search_generic` | 1.24 € | 0.75 € (0.54 to 1.09) | 44 % | No evidence | 185 € |
-| `nl_google_search_generic` | 1.15 € | 0.70 € (0.49 to 1.03) | 38 % | No evidence | 43 € |
-| `be_google_search_brand` | 5.31 € | 1.66 € (0.74 to 2.86) | 87 % | Not moved | 9 € |
-| `it_google_search_brand` | 4.88 € | 1.52 € (0.74 to 2.40) | 87 % | Not moved | 10 € |
-| `es_google_search_brand` | 4.82 € | 1.50 € (0.71 to 2.61) | 85 % | Not moved | 14 € |
-| `fr_google_search_brand` | 3.49 € | 1.09 € (0.52 to 1.87) | 69 % | Not moved | 31 € |
-| `nl_google_search_brand` | 3.41 € | 1.06 € (0.53 to 1.89) | 70 % | Not moved | 7 € |
-| `de_google_search_brand` | 3.09 € | 0.96 € (0.41 to 1.53) | 65 % | Not moved | 41 € |
-| `nl_linkedin` | 0.63 € | 0.44 € (0.27 to 0.69) | 3 % | Not moved | 45 € |
+| `es_google_pmax` | 1.82 € | 1.39 € (0.96 to 2.02) | 99 % | Increase | 41 € → 48 € |
+| `it_google_pmax` | 1.69 € | 1.29 € (0.87 to 1.84) | 97 % | Increase | 30 € → 35 € |
+| `es_google_search_generic` | 1.87 € | 1.13 € (0.81 to 1.56) | 95 % | Increase | 74 € → 85 € |
+| `be_google_search_generic` | 1.83 € | 1.11 € (0.79 to 1.53) | 94 % | Increase | 46 € → 53 € |
+| `be_google_pmax` | 1.29 € | 0.98 € (0.63 to 1.39) | 78 % | Increase | 24 € → 27 € |
+| `it_meta` | 1.44 € | 0.97 € (0.60 to 1.41) | 74 % | Increase | 40 € → 46 € |
+| `es_meta` | 1.41 € | 0.95 € (0.62 to 1.32) | 75 % | Increase | 41 € → 46 € |
+| `fr_google_pmax` | 1.24 € | 0.95 € (0.66 to 1.24) | 75 % | Increase | 64 € → 73 € |
+| `it_google_search_generic` | 1.52 € | 0.92 € (0.62 to 1.35) | 81 % | Increase | 94 € → 109 € |
+| `de_meta` | 1.04 € | 0.70 € (0.44 to 1.01) | 30 % | Decrease | 86 € → 77 € |
+| `es_linkedin` | 0.93 € | 0.65 € (0.44 to 0.89) | 26 % | Decrease | 63 € → 56 € |
+| `be_linkedin` | 0.81 € | 0.57 € (0.36 to 0.82) | 13 % | Decrease | 72 € → 65 € |
+| `fr_linkedin` | 0.64 € | 0.45 € (0.29 to 0.60) | 1 % | Decrease | 137 € → 122 € |
+| `de_linkedin` | 0.64 € | 0.45 € (0.29 to 0.63) | 1 % | Decrease | 258 € → 230 € |
+| `de_microsoft_search` | 1.17 € | 0.93 € (0.42 to 1.57) | 66 % | No evidence | 66 € |
+| `nl_google_pmax` | 1.06 € | 0.81 € (0.52 to 1.24) | 60 % | No evidence | 21 € |
+| `de_google_pmax` | 1.06 € | 0.81 € (0.54 to 1.11) | 59 % | No evidence | 130 € |
+| `be_meta` | 1.19 € | 0.80 € (0.51 to 1.17) | 52 % | No evidence | 29 € |
+| `de_google_search_generic` | 1.26 € | 0.77 € (0.52 to 1.07) | 52 % | No evidence | 185 € |
+| `it_linkedin` | 1.03 € | 0.72 € (0.45 to 1.03) | 41 % | No evidence | 43 € |
+| `nl_google_search_generic` | 1.18 € | 0.71 € (0.48 to 1.05) | 42 % | No evidence | 43 € |
+| `nl_meta` | 1.05 € | 0.71 € (0.41 to 1.03) | 39 % | No evidence | 18 € |
+| `fr_google_search_generic` | 1.15 € | 0.70 € (0.48 to 0.94) | 35 % | No evidence | 173 € |
+| `fr_meta` | 1.03 € | 0.70 € (0.44 to 0.99) | 31 % | No evidence | 85 € |
+| `be_google_search_brand` | 6.03 € | 1.88 € (0.66 to 2.92) | 88 % | Not moved | 9 € |
+| `it_google_search_brand` | 5.54 € | 1.73 € (0.58 to 2.69) | 87 % | Not moved | 10 € |
+| `es_google_search_brand` | 5.47 € | 1.71 € (0.64 to 2.60) | 86 % | Not moved | 14 € |
+| `fr_google_search_brand` | 3.96 € | 1.23 € (0.46 to 1.97) | 73 % | Not moved | 31 € |
+| `nl_google_search_brand` | 3.87 € | 1.20 € (0.45 to 1.93) | 72 % | Not moved | 7 € |
+| `de_google_search_brand` | 3.51 € | 1.09 € (0.38 to 1.80) | 66 % | Not moved | 41 € |
+| `nl_linkedin` | 0.67 € | 0.47 € (0.28 to 0.72) | 8 % | Not moved | 45 € |
 
 Not moved:
 
 - Brand search follows demand; whether to bid is a test, not a budget.
 - Under 1 lead a week: too little to fit a curve.
 
-Expected effect: +1.6 % attributed value (+1.1 % to +2.2 %), 14,841 € a year. The chance that it is positive is over 99 %. The range covers the curves, the value of a lead and the channel ratio. It does not cover what the method cannot see: attribution, and whether the curve has the assumed shape.
+Expected effect: +1.3 % attributed value (+0.8 % to +1.9 %), 12,455 € a year. Read it as an upper figure. The range covers the curves, the value of a lead and the channel ratio, but it is computed on the same data that picked the campaigns, so luck in the picking is counted as gain. It does not cover attribution, or a curve of another shape. Section 8 measures how much the plan delivers of what it expects.
 
 The same plan as a file: `plan.csv`.
 
 ## 5. Is the total budget the right size?
 
-Not a search for the best total, which would mean guessing far outside what has been observed. Three sizes are tested, every campaign scaled alike. A contract pays its annual value over twelve months at a 80 % gross margin, 48 days after the lead on the median.
+Not a search for the best total, which would mean guessing far outside what has been observed. Three sizes are tested, every campaign scaled alike. A contract pays its annual value month by month at a 80 % gross margin, 48 days after the lead on the median, and is assumed to renew after twelve months.
 
 | Total budget | A day | Average euro pays back in | Next euro pays back in (80 % range) | Inside 18 months | Budget outside observed spend |
 |---|---|---|---|---|---|
-| -20 % | 1,616 € | 12 months | 19 months (16 to 22) | No | 31 % |
+| -20 % | 1,616 € | 12 months | 19 months (16 to 23) | No | 31 % |
 | Current | 2,020 € | 13 months | 21 months (18 to 24) | No | 6 % |
-| +20 % | 2,424 € | 14 months | 22 months (18 to 26) | No | 44 % |
+| +20 % | 2,424 € | 14 months | 22 months (19 to 26) | No | 44 % |
 
 The last column is the share of the budget that would sit at a level its campaign has rarely or never run at. The higher it is, the more that row is an extrapolation.
 
 ## 6. How to know whether it worked
 
-| Group | Campaigns | Spend a day | Leads a week | Leads expected in 6 weeks (80 % range) | Weeks until the change shows |
-|---|---|---|---|---|---|
-| Raised | 10 | 520 € → 597 € | 33.1 → 36.4 | 218 (199 to 237) | 11 |
-| Lowered | 5 | 704 € → 627 € | 18.3 → 16.9 | 101 (89 to 114) | 32 |
+| Group | Campaigns | Spend a day | Leads a week | Leads expected in 6 weeks (80 % range) | Weeks until the change may show | Weeks for a reliable read |
+|---|---|---|---|---|---|---|
+| Raised | 9 | 454 € → 522 € | 30.5 → 33.5 | 201 (183 to 219) | 12 | 32 |
+| Lowered | 5 | 616 € → 549 € | 15.9 → 14.7 | 88 (76 to 100) | 34 | 92 |
 
-- **Do not judge the move by lead counts after 6 weeks.** The change is smaller than the week-to-week noise, as the last column shows.
-- **Undo the increase** if the raised campaigns bring fewer than 199 leads in 6 weeks. That is below what they were expected to bring even on a bad run.
+- **Do not judge the move by lead counts after 6 weeks.** The change is smaller than the week-to-week noise. The last two columns compare equal stretches before and after the move: the first is the wait after which the change is as likely to be seen as missed, the second the wait after which it is seen four times out of five.
+- **Undo the increase** if, after 32 weeks, the raised campaigns are not above the 30.5 leads a week they brought before. Earlier than that, a bad stretch proves nothing.
 - **Check that the money was spent.** A campaign on a target cost or target return may not spend a higher budget, and a search campaign that already shows for nearly every search cannot. If spend does not follow the budget, the budget was not the lever.
 - **Take the next step only after rerunning this report** with the new weeks in.
 
@@ -137,53 +137,80 @@ Same method, same values, counting the leads each platform reports instead of th
 
 | Channel | Leads reported | Leads in the CRM | Next euro, reported | Next euro, CRM |
 |---|---|---|---|---|
-| Google Search, brand | 1,066 | 1,125 | 1.22 € | 1.18 € |
-| Performance Max | 1,438 | 1,526 | 0.97 € | 1.04 € |
-| Google Search, generic | 2,184 | 2,300 | 0.75 € | 0.82 € |
-| Meta | 2,104 | 1,612 | 1.10 € | 0.89 € |
-| Microsoft Search | 162 | 171 | 0.96 € | 0.94 € |
-| LinkedIn | 993 | 1,038 | 0.47 € | 0.47 € |
+| Google Search, brand | 1,066 | 1,125 | 1.39 € | 1.33 € |
+| Google Search, generic | 2,184 | 2,300 | 0.77 € | 0.84 € |
+| Performance Max | 1,438 | 1,526 | 0.91 € | 0.98 € |
+| Microsoft Search | 162 | 171 | 0.95 € | 0.93 € |
+| Meta | 2,104 | 1,612 | 0.96 € | 0.78 € |
+| LinkedIn | 993 | 1,038 | 0.50 € | 0.50 € |
 
-Meta reports 31 % more leads than the CRM holds, which lifts its next-euro return from 0.89 € to 1.10 €. 6 of 31 decisions change when the platforms' counts are used: `de_google_search_generic`, `de_meta`, `fr_meta`, `it_google_search_generic`, `be_meta`, `nl_meta`.
+Meta reports 31 % more leads than the CRM holds, which lifts its next-euro return from 0.78 € to 0.96 €. 5 of 31 decisions change when the platforms' counts are used: `de_meta`, `fr_google_search_generic`, `fr_google_pmax`, `it_google_search_generic`, `be_meta`.
 
 ## 8. Checked against the truth, and where the method breaks
 
-Tallybrook is simulated, so the real curve of every campaign is known. The planner never reads it; it is used here only to score the plan.
+Tallybrook is simulated, so the real curve of every campaign and the real value of its leads are known. The planner never reads them; they are used here only to score the plan.
 
 | Channel | Elasticity estimated | 80 % range | True elasticity |
 |---|---|---|---|
-| Google Search, brand | 0.31 | 0.16 to 0.47 | 0.35 |
-| Google Search, generic | 0.61 | 0.52 to 0.70 | 0.65 |
-| Performance Max | 0.76 | 0.64 to 0.89 | 0.70 |
-| Meta | 0.67 | 0.52 to 0.77 | 0.75 |
-| LinkedIn | 0.70 | 0.54 to 0.83 | 0.80 |
-| Microsoft Search | 0.80 | 0.47 to 1.16 | 0.60 |
+| Google Search, brand | 0.31 | 0.13 to 0.45 | 0.35 |
+| Google Search, generic | 0.61 | 0.52 to 0.72 | 0.65 |
+| Performance Max | 0.76 | 0.63 to 0.90 | 0.70 |
+| Meta | 0.67 | 0.53 to 0.80 | 0.75 |
+| LinkedIn | 0.70 | 0.56 to 0.82 | 0.80 |
+| Microsoft Search | 0.80 | 0.47 to 1.15 | 0.60 |
 
-| With the same total spend | Change in attributed value |
-|---|---|
-| What the plan expects | +1.58 % |
-| What the plan really delivers | +1.22 % |
-| The best possible plan under the same limits | +1.56 % |
-| Sorting by average return, brand held out | +1.16 % |
-| Sorting by average return, brand included | +1.31 % |
+| Channel | Channel ratio used | True channel ratio |
+|---|---|---|
+| Google Search, brand | 1.13 | 1.70 |
+| Google Search, generic | 1.09 | 1.01 |
+| Performance Max | 0.84 | 0.69 |
+| Meta | 0.73 | 0.47 |
+| LinkedIn | 1.17 | 1.04 |
+| Microsoft Search | 0.97 | 0.79 |
 
-14 of the 15 campaigns moved were moved in the right direction. The next euro of the whole budget truly returns 0.83 €; the planner's estimate is 0.78 €.
+The plan is scored twice. First on its curves alone, taking the planner's value of a lead as right. Then on everything, with the true value of a lead.
 
-Read the last two rows with care: **the shortcut does about as well as the curves here.** Sorting campaigns by average return and moving one step picks nearly the same winners and losers, because campaigns differ far more in level than in how fast they saturate. What the curves add is not a better ranking. It is the size of the gain, its range, the answer on the total budget in section 5, and the refusal to move campaigns the data cannot rank.
+| With the same total spend | Curves alone | Curves and lead values |
+|---|---|---|
+| What the plan expects | +1.32 % |  |
+| What the plan really delivers | +1.03 % | +0.92 % |
+| The best possible plan under the same limits | +1.27 % | +1.32 % |
+| Sorting by average return, brand held out | +1.04 % | +0.93 % |
+| Sorting by average return, brand included | +1.35 % | +1.81 % |
+| Campaigns moved in the right direction | 12 of 14 | 13 of 14 |
 
-That check is the easy one: the data was generated with the same kind of curve the planner fits. So the method is rerun on simulated companies with the same campaigns under harder rules, 12 companies per rule.
+The next euro of the whole budget truly returns 0.75 €; the planner's estimate is 0.78 €.
+
+- **The shortcut does as well as the curves.** Sorting campaigns by average return and moving one step picks much the same winners and losers, because campaigns differ more in level than in how fast they saturate. The curves do not give a better ranking. They give the size of the gain, the answer on the total budget in section 5, and a list of campaigns the data cannot rank.
+- **Funding brand does best of all, in this simulation.** Here brand spend brings leads by construction, and brand leads are the most valuable. Whether a real brand campaign causes its leads or only collects them is exactly what a table of spend and leads cannot show, which is why the plan leaves brand alone.
+
+One dataset can be lucky. The same company generated 8 more times with other random numbers, planned and scored the same way, on average:
+
+| With the same total spend | Curves alone | Curves and lead values |
+|---|---|---|
+| What the plan expects | +0.87 % |  |
+| What the plan really delivers | +0.62 % | +0.49 % |
+| The best possible plan under the same limits | +0.98 % | +1.03 % |
+| Sorting by average return, brand held out | +0.77 % | +0.70 % |
+| Sorting by average return, brand included | +1.24 % | +1.43 % |
+| Campaigns moved in the right direction | 99 of 111 | 89 of 111 |
+| Delivered gain inside the stated range | 7 of 8 versions | 6 of 8 versions |
+
+Across these versions the shortcut is ahead of the plan. It moves every campaign one step; the plan moves only those with evidence, and here that caution costs gain.
+
+Even that is the easy check: the data was generated with the same kind of curve the planner fits. So the method is rerun on simulated companies with the same campaigns under harder rules, 12 companies per rule. These test the curves only; the value of a lead is taken as known.
 
 | Rules of the simulated company | Elasticity error | Moves in the right direction | Plan expects | Plan delivers | Best possible |
 |---|---|---|---|---|---|
-| Power curve, spend moves on its own | 0.09 | 198 of 209 | +1.76 % | +1.42 % | +1.79 % |
-| The curve flattens towards a ceiling | 0.10 | 192 of 210 | +1.54 % | +1.27 % | +1.73 % |
-| Spend follows demand | 0.56 | 189 of 204 | +3.63 % | +1.62 % | +1.91 % |
-| Small markets saturate sooner | 0.14 | 169 of 201 | +1.78 % | +1.20 % | +1.92 % |
+| Power curve, spend moves on its own | 0.08 | 178 of 196 | +1.31 % | +1.09 % | +1.48 % |
+| The curve flattens towards a ceiling | 0.10 | 176 of 197 | +1.50 % | +1.17 % | +1.66 % |
+| Spend follows demand | 0.40 | 168 of 184 | +2.20 % | +1.20 % | +1.61 % |
+| Small markets saturate sooner | 0.13 | 173 of 204 | +1.44 % | +1.03 % | +1.60 % |
 
-- **When spend follows demand, the curves are wrong.** Weeks with more demand have more spend and more leads, and the method reads that as spend working. The elasticity error goes from 0.09 to 0.56 and the plan expects 2.2 times what it delivers. This is the normal situation in a real account, and the reason the expected gain in section 4 should be read as an upper figure.
-- **The plan expects more than it delivers even under ideal rules** (+1.76 % against +1.42 %). Money goes to the campaigns that look best, and some look best by luck.
-- **The direction of the moves survives; the promised size does not.** Which campaigns sit above or below the rest depends mostly on their level, which the data pins down, not on the exact shape of the curve.
-- **Sharing an elasticity across markets costs accuracy when small markets saturate sooner.** More moves go the wrong way there than anywhere else.
+- **The plan expects more than it delivers under every rule**: from 1.2 times (power curve, spend moves on its own) to 1.8 times (spend follows demand). Money goes to the campaigns that look best, and some look best by luck.
+- **The direction of the moves holds better than their promised size**: from 85 % of moves in the right direction (small markets saturate sooner) to 91 % (spend follows demand).
+- **The curves are furthest off under the rule “spend follows demand”** (elasticity error 0.40, against 0.08 under ideal rules).
+- **Spend that follows demand is the case to worry about in a real account.** Weeks with more demand have more spend and more leads, and the method reads that as spend working. How large the error is depends on how much of the movement in spend was decided and how much followed demand. In these simulated companies the quarterly budget changes are larger than the swings in demand. Where budgets only follow demand, the curves would say nothing.
 
 ## 9. What this does not do
 

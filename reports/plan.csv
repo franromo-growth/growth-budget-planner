@@ -1,32 +1,32 @@
 campaign_id,channel,market,decision,reason_not_moved,current_daily_spend_eur,planned_daily_spend_eur,average_return,next_euro_return,next_euro_low,next_euro_high,probability_above_rest
-de_google_search_brand,google_search_brand,DE,fixed,"brand search follows demand; whether to bid is a test, not a budget",40.72,40.72,3.091,0.963,0.410,1.531,0.647
-de_google_search_generic,google_search_generic,DE,no evidence,,184.91,184.91,1.238,0.750,0.545,1.087,0.437
-de_google_pmax,google_pmax,DE,no evidence,,130.14,130.14,1.135,0.866,0.587,1.278,0.640
-de_meta,meta,DE,no evidence,,86.00,86.00,1.187,0.798,0.527,1.120,0.540
-de_linkedin,linkedin,DE,decrease,,258.09,229.97,0.600,0.421,0.263,0.600,0.003
-de_microsoft_search,microsoft_search,DE,increase,,66.05,75.48,1.180,0.941,0.523,1.628,0.737
-fr_google_search_brand,google_search_brand,FR,fixed,"brand search follows demand; whether to bid is a test, not a budget",31.43,31.43,3.491,1.088,0.516,1.867,0.693
-fr_google_search_generic,google_search_generic,FR,decrease,,173.23,154.36,1.129,0.683,0.480,0.986,0.270
-fr_google_pmax,google_pmax,FR,increase,,63.62,73.16,1.328,1.013,0.695,1.442,0.843
-fr_meta,meta,FR,no evidence,,85.06,85.06,1.184,0.796,0.477,1.129,0.473
-fr_linkedin,linkedin,FR,decrease,,137.23,122.28,0.602,0.422,0.278,0.577,0.007
-es_google_search_brand,google_search_brand,ES,fixed,"brand search follows demand; whether to bid is a test, not a budget",13.74,13.74,4.822,1.503,0.710,2.609,0.850
-es_google_search_generic,google_search_generic,ES,increase,,74.04,85.15,1.834,1.110,0.787,1.529,0.933
-es_google_pmax,google_pmax,ES,increase,,41.35,47.55,1.946,1.484,0.942,2.199,0.973
-es_meta,meta,ES,increase,,40.84,46.06,1.617,1.088,0.671,1.542,0.820
-es_linkedin,linkedin,ES,decrease,,62.72,55.89,0.879,0.616,0.391,0.881,0.197
-it_google_search_brand,google_search_brand,IT,fixed,"brand search follows demand; whether to bid is a test, not a budget",10.04,10.04,4.881,1.521,0.741,2.398,0.867
-it_google_search_generic,google_search_generic,IT,increase,,94.38,108.54,1.490,0.902,0.620,1.239,0.713
-it_google_pmax,google_pmax,IT,increase,,30.25,34.78,1.806,1.377,0.898,1.856,0.960
-it_meta,meta,IT,increase,,40.05,46.06,1.646,1.107,0.683,1.540,0.870
-it_linkedin,linkedin,IT,decrease,,43.48,43.48,0.972,0.682,0.442,0.991,0.263
-be_google_search_brand,google_search_brand,BE,fixed,"brand search follows demand; whether to bid is a test, not a budget",8.75,8.75,5.314,1.656,0.736,2.863,0.870
-be_google_search_generic,google_search_generic,BE,increase,,46.16,53.08,1.794,1.086,0.786,1.556,0.910
-be_google_pmax,google_pmax,BE,increase,,23.63,27.18,1.376,1.049,0.702,1.537,0.840
-be_meta,meta,BE,no evidence,,28.63,28.63,1.362,0.916,0.577,1.319,0.677
-be_linkedin,linkedin,BE,decrease,,72.41,64.52,0.763,0.535,0.336,0.785,0.080
-nl_google_search_brand,google_search_brand,NL,fixed,"brand search follows demand; whether to bid is a test, not a budget",6.86,6.86,3.406,1.061,0.526,1.885,0.697
-nl_google_search_generic,google_search_generic,NL,no evidence,,43.40,43.40,1.152,0.697,0.492,1.026,0.383
-nl_google_pmax,google_pmax,NL,no evidence,,20.59,20.59,1.137,0.867,0.553,1.344,0.640
-nl_meta,meta,NL,no evidence,,17.91,17.91,1.206,0.811,0.515,1.220,0.553
-nl_linkedin,linkedin,NL,fixed,under 1 lead a week: too little to fit a curve,44.68,44.68,0.631,0.442,0.274,0.692,0.033
+de_google_search_brand,google_search_brand,DE,fixed,"brand search follows demand; whether to bid is a test, not a budget",40.72,40.72,3.508,1.093,0.379,1.803,0.657
+de_google_search_generic,google_search_generic,DE,no evidence,,184.91,184.91,1.264,0.765,0.524,1.070,0.517
+de_google_pmax,google_pmax,DE,no evidence,,130.14,130.14,1.062,0.810,0.535,1.111,0.587
+de_meta,meta,DE,decrease,,86.00,76.62,1.037,0.698,0.438,1.012,0.300
+de_linkedin,linkedin,DE,decrease,,258.09,229.94,0.636,0.446,0.291,0.634,0.013
+de_microsoft_search,microsoft_search,DE,no evidence,,66.05,66.05,1.169,0.932,0.420,1.568,0.663
+fr_google_search_brand,google_search_brand,FR,fixed,"brand search follows demand; whether to bid is a test, not a budget",31.43,31.43,3.962,1.235,0.458,1.965,0.730
+fr_google_search_generic,google_search_generic,FR,no evidence,,173.23,173.23,1.152,0.698,0.483,0.940,0.347
+fr_google_pmax,google_pmax,FR,increase,,63.62,73.16,1.243,0.948,0.659,1.245,0.747
+fr_meta,meta,FR,no evidence,,85.06,85.06,1.035,0.696,0.438,0.994,0.307
+fr_linkedin,linkedin,FR,decrease,,137.23,122.26,0.638,0.447,0.295,0.600,0.010
+es_google_search_brand,google_search_brand,ES,fixed,"brand search follows demand; whether to bid is a test, not a budget",13.74,13.74,5.472,1.705,0.642,2.603,0.860
+es_google_search_generic,google_search_generic,ES,increase,,74.04,85.15,1.872,1.133,0.811,1.559,0.953
+es_google_pmax,google_pmax,ES,increase,,41.35,47.55,1.821,1.389,0.956,2.019,0.990
+es_meta,meta,ES,increase,,40.84,46.06,1.414,0.951,0.616,1.325,0.750
+es_linkedin,linkedin,ES,decrease,,62.72,55.88,0.932,0.653,0.435,0.892,0.263
+it_google_search_brand,google_search_brand,IT,fixed,"brand search follows demand; whether to bid is a test, not a budget",10.04,10.04,5.539,1.726,0.579,2.688,0.867
+it_google_search_generic,google_search_generic,IT,increase,,94.38,108.54,1.521,0.921,0.625,1.346,0.807
+it_google_pmax,google_pmax,IT,increase,,30.25,34.78,1.690,1.289,0.867,1.843,0.967
+it_meta,meta,IT,increase,,40.05,46.06,1.439,0.968,0.603,1.413,0.743
+it_linkedin,linkedin,IT,no evidence,,43.48,43.48,1.031,0.722,0.452,1.034,0.413
+be_google_search_brand,google_search_brand,BE,fixed,"brand search follows demand; whether to bid is a test, not a budget",8.75,8.75,6.030,1.879,0.656,2.920,0.877
+be_google_search_generic,google_search_generic,BE,increase,,46.16,53.08,1.831,1.109,0.789,1.531,0.943
+be_google_pmax,google_pmax,BE,increase,,23.63,27.18,1.288,0.982,0.634,1.387,0.777
+be_meta,meta,BE,no evidence,,28.63,28.63,1.191,0.801,0.512,1.167,0.517
+be_linkedin,linkedin,BE,decrease,,72.41,64.51,0.809,0.567,0.358,0.819,0.133
+nl_google_search_brand,google_search_brand,NL,fixed,"brand search follows demand; whether to bid is a test, not a budget",6.86,6.86,3.865,1.204,0.448,1.934,0.717
+nl_google_search_generic,google_search_generic,NL,no evidence,,43.40,43.40,1.176,0.712,0.479,1.052,0.420
+nl_google_pmax,google_pmax,NL,no evidence,,20.59,20.59,1.064,0.812,0.516,1.239,0.600
+nl_meta,meta,NL,no evidence,,17.91,17.91,1.054,0.709,0.411,1.030,0.387
+nl_linkedin,linkedin,NL,fixed,under 1 lead a week: too little to fit a curve,44.68,44.68,0.669,0.469,0.277,0.718,0.083

@@ -87,7 +87,8 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"- Expected effect with the same total spend: {signed(plan.gain / plan.value_now)} "
         f"attributed contract value ({signed(plan.gain_low / plan.value_now)} to "
         f"{signed(plan.gain_high / plan.value_now)}), about {eur(plan.gain * 365)} a year. "
-        "It is a small, low-risk gain, not a transformation.",
+        "It is a small gain, and an upper figure: scored against the truth the plan delivers "
+        "less than it expects (section 8).",
     ]
     top = by_channel[0]
     lines.append(
@@ -114,17 +115,20 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
     up = next((w for w in result["watch"] if w["decision"] == "increase"), None)
     if up:
         lines.append(
-            f"- The moves are too small to judge quickly: the extra leads take about "
-            f"{up['weeks_to_see']:.0f} weeks to stand out from chance. Section 6 says what to "
+            f"- The moves are too small to judge quickly: the extra leads need about "
+            f"{up['weeks_to_be_sure']:.0f} weeks for a reliable read. Section 6 says what to "
             "watch meanwhile and what would undo them."
         )
-    worst = max(result["stress"].values(), key=lambda s: s["predicted"] - s["realised"])
-    name = next(k for k, v in result["stress"].items() if v is worst)
-    lines.append(
-        f"- Where the method is weakest ({SCENARIOS[name].lower()}): it promised "
-        f"{signed(worst['predicted'])} and delivered {signed(worst['realised'])}. The direction "
-        "of the moves held; the size of the promise did not. Section 8."
-    )
+    truth = result["truth"]
+    if truth:
+        full = truth["full"]
+        lines.append(
+            f"- Scored against the true curves and the true value of a lead, the plan delivers "
+            f"{signed(full['realised'], 2)} and moves {full['right']} of {full['moved']} "
+            f"campaigns in the right direction. Sorting campaigns by average return delivers "
+            f"{signed(full['naive'], 2)}. Section 8 says what the curves add and what they do "
+            "not."
+        )
     return lines
 
 
@@ -148,6 +152,187 @@ def _plan_rows(plan) -> list[list[str]]:
             ]
         )
     return rows
+
+
+def _truth_section(result: dict) -> list[str]:
+    plan, truth, config = result["plan"], result["truth"], result["config"]
+    alone, full = truth["curves_only"], truth["full"]
+    out = [
+        "## 8. Checked against the truth, and where the method breaks",
+        "",
+        "Tallybrook is simulated, so the real curve of every campaign and the real value of "
+        "its leads are known. The planner never reads them; they are used here only to score "
+        "the plan.",
+        "",
+        *table(
+            ["Channel", "Elasticity estimated", "80 % range", "True elasticity"],
+            [
+                [
+                    channel(name),
+                    f"{point:.2f}",
+                    f"{low:.2f} to {high:.2f}",
+                    f"{truth['elasticity'][name]:.2f}",
+                ]
+                for name, (point, low, high, _) in plan.elasticity.items()
+            ],
+        ),
+        *table(
+            ["Channel", "Channel ratio used", "True channel ratio"],
+            [
+                [channel(name), f"{r['used']:.2f}", f"{truth['ratio'][name]:.2f}"]
+                for name, r in plan.ratio.items()
+            ],
+        ),
+        "The plan is scored twice. First on its curves alone, taking the planner's value of a "
+        "lead as right. Then on everything, with the true value of a lead.",
+        "",
+        *table(
+            ["With the same total spend", "Curves alone", "Curves and lead values"],
+            [
+                ["What the plan expects", signed(truth["predicted"], 2), ""],
+                [
+                    "What the plan really delivers",
+                    signed(alone["realised"], 2),
+                    signed(full["realised"], 2),
+                ],
+                [
+                    "The best possible plan under the same limits",
+                    signed(alone["best"], 2),
+                    signed(full["best"], 2),
+                ],
+                [
+                    "Sorting by average return, brand held out",
+                    signed(alone["naive"], 2),
+                    signed(full["naive"], 2),
+                ],
+                [
+                    "Sorting by average return, brand included",
+                    signed(alone["naive_with_brand"], 2),
+                    signed(full["naive_with_brand"], 2),
+                ],
+                [
+                    "Campaigns moved in the right direction",
+                    f"{alone['right']} of {alone['moved']}",
+                    f"{full['right']} of {full['moved']}",
+                ],
+            ],
+        ),
+        f"The next euro of the whole budget truly returns {eur(truth['true_next_euro'], 2)}; "
+        "the planner's estimate is "
+        f"{eur(next(r for r in result['payback'] if r['change'] == 0)['next_euro'], 2)}.",
+        "",
+    ]
+    notes = []
+    if not full["inside"]:
+        notes.append(
+            "- **The delivered gain is outside the range stated in section 4.** The curves "
+            "hold up; the value of a lead by channel is where the error is, as the second "
+            "table shows."
+        )
+    if full["naive"] >= 0.9 * full["realised"]:
+        notes.append(
+            "- **The shortcut does as well as the curves.** Sorting campaigns by average "
+            "return and moving one step picks much the same winners and losers, because "
+            "campaigns differ more in level than in how fast they saturate. The curves do not "
+            "give a better ranking. They give the size of the gain, the answer on the total "
+            "budget in section 5, and a list of campaigns the data cannot rank."
+        )
+    if full["naive_with_brand"] > max(full["naive"], full["realised"]):
+        notes.append(
+            "- **Funding brand does best of all, in this simulation.** Here brand spend brings "
+            "leads by construction, and brand leads are the most valuable. Whether a real "
+            "brand campaign causes its leads or only collects them is exactly what a table "
+            "of spend and leads cannot show, which is why the plan leaves brand alone."
+        )
+    out += [*notes, ""] if notes else []
+    versions = result["versions"]
+    if versions:
+        n = len(versions)
+
+        def mean(pick) -> float:
+            return sum(pick(v) for v in versions) / n
+
+        def count(which: str) -> str:
+            right = sum(v[which]["right"] for v in versions)
+            return f"{right} of {sum(v[which]['moved'] for v in versions)}"
+
+        out += [
+            f"One dataset can be lucky. The same company generated {n} more times with other "
+            "random numbers, planned and scored the same way, on average:",
+            "",
+            *table(
+                ["With the same total spend", "Curves alone", "Curves and lead values"],
+                [
+                    ["What the plan expects", signed(mean(lambda v: v["predicted"]), 2), ""],
+                    *(
+                        [
+                            label,
+                            signed(mean(lambda v, k=key: v["curves_only"][k]), 2),
+                            signed(mean(lambda v, k=key: v["full"][k]), 2),
+                        ]
+                        for label, key in (
+                            ("What the plan really delivers", "realised"),
+                            ("The best possible plan under the same limits", "best"),
+                            ("Sorting by average return, brand held out", "naive"),
+                            ("Sorting by average return, brand included", "naive_with_brand"),
+                        )
+                    ),
+                    ["Campaigns moved in the right direction", count("curves_only"), count("full")],
+                    [
+                        "Delivered gain inside the stated range",
+                        f"{sum(v['curves_only']['inside'] for v in versions)} of {n} versions",
+                        f"{sum(v['full']['inside'] for v in versions)} of {n} versions",
+                    ],
+                ],
+            ),
+        ]
+        if mean(lambda v: v["full"]["naive"]) > mean(lambda v: v["full"]["realised"]):
+            out += [
+                "Across these versions the shortcut is ahead of the plan. It moves every "
+                "campaign one step; the plan moves only those with evidence, and here that "
+                "caution costs gain.",
+                "",
+            ]
+    out += [
+        "Even that is the easy check: the data was generated with the same kind of curve the "
+        "planner fits. So the method is rerun on simulated companies with the same campaigns "
+        f"under harder rules, {config['stress']['runs']} companies per rule. These test the "
+        "curves only; the value of a lead is taken as known.",
+        "",
+    ]
+    return out
+
+
+def _stress_notes(scores: dict) -> list[str]:
+    def over(s: dict) -> float:
+        return s["predicted"] / s["realised"]
+
+    def share(s: dict) -> float:
+        return s["right"] / s["moved"]
+
+    by_over = sorted(scores, key=lambda k: over(scores[k]))
+    by_share = sorted(scores, key=lambda k: share(scores[k]))
+    by_error = max(scores, key=lambda k: scores[k]["elasticity_error"])
+    return [
+        f"- **The plan expects more than it delivers under every rule**: from "
+        f"{over(scores[by_over[0]]):.1f} times ({SCENARIOS[by_over[0]].lower()}) to "
+        f"{over(scores[by_over[-1]]):.1f} times ({SCENARIOS[by_over[-1]].lower()}). Money goes "
+        "to the campaigns that look best, and some look best by luck.",
+        f"- **The direction of the moves holds better than their promised size**: from "
+        f"{pct(share(scores[by_share[0]]))} of moves in the right direction "
+        f"({SCENARIOS[by_share[0]].lower()}) to {pct(share(scores[by_share[-1]]))} "
+        f"({SCENARIOS[by_share[-1]].lower()}).",
+        f"- **The curves are furthest off under the rule “{SCENARIOS[by_error].lower()}”** "
+        f"(elasticity error {scores[by_error]['elasticity_error']:.2f}, against "
+        f"{scores['ideal']['elasticity_error']:.2f} under ideal rules).",
+        "- **Spend that follows demand is the case to worry about in a real account.** Weeks "
+        "with more demand have more spend and more leads, and the method reads that as spend "
+        "working. How large the error is depends on how much of the movement in spend was "
+        "decided and how much followed demand. In these simulated companies the quarterly "
+        "budget changes are larger than the swings in demand. Where budgets only follow "
+        "demand, the curves would say nothing.",
+        "",
+    ]
 
 
 def render(result: dict) -> str:
@@ -224,16 +409,32 @@ def render(result: dict) -> str:
         "## 3. What a lead is worth, by channel",
         "",
         "A lead's value comes from `crm-to-bidding`, by market, company size and email type. "
-        "That value does not know the channel, so here each channel's won deals are compared "
-        "with the deals its lead values predicted. The raw ratio rests on a few dozen deals "
-        f"and is mostly noise, so it is pulled towards 1 with the weight of "
-        f"{config['value']['ratio_prior_deals']} deals before it is used.",
+        "That value does not know the channel, and channels differ: the same profile of lead "
+        "closes more often from one channel than from another. So what happened is compared "
+        "with what the lead values predicted, in two steps. Lead to MQL (a lead that "
+        "marketing has qualified) has hundreds of records per channel and is measured well. "
+        "MQL to won deal has a few dozen and is pulled towards 1 with the weight of "
+        f"{config['value']['ratio_prior']} records. The ratio used is the product of the two.",
         "",
         *table(
-            ["Channel", "Deals won", "Deals predicted", "Raw ratio", "Ratio used"],
             [
-                [channel(name), str(won), f"{expected:.1f}", f"{raw:.2f}", f"{used:.2f}"]
-                for name, (raw, used, won, expected) in plan.ratio.items()
+                "Channel",
+                "MQLs seen",
+                "MQLs predicted",
+                "Deals won",
+                "Deals predicted",
+                "Ratio used",
+            ],
+            [
+                [
+                    channel(name),
+                    f"{r['steps'][0][0]:,}",
+                    f"{r['steps'][0][1]:,.0f}",
+                    str(r["steps"][1][0]),
+                    f"{r['steps'][1][1]:.1f}",
+                    f"{r['used']:.2f}",
+                ]
+                for name, r in plan.ratio.items()
             ],
         ),
         "Only leads older than "
@@ -265,11 +466,11 @@ def render(result: dict) -> str:
     out += [
         f"Expected effect: {signed(plan.gain / plan.value_now)} attributed value "
         f"({signed(plan.gain_low / plan.value_now)} to {signed(plan.gain_high / plan.value_now)}"
-        f"), {eur(plan.gain * 365)} a year. The chance that it is positive is "
-        f"{'over 99 %' if plan.gain_probability > 0.99 else pct(plan.gain_probability)}. "
-        "The range covers the curves, the value of a lead and the channel ratio. It "
-        "does not cover what the method cannot see: attribution, and whether the curve has the "
-        "assumed shape.",
+        f"), {eur(plan.gain * 365)} a year. Read it as an upper figure. The range covers the "
+        "curves, the value of a lead and the channel ratio, but it is computed on the same "
+        "data that picked the campaigns, so luck in the picking is counted as gain. It does "
+        "not cover attribution, or a curve of another shape. Section 8 measures how much the "
+        "plan delivers of what it expects.",
         "",
         "The same plan as a file: `plan.csv`.",
         "",
@@ -277,8 +478,9 @@ def render(result: dict) -> str:
         "",
         "Not a search for the best total, which would mean guessing far outside what has been "
         "observed. Three sizes are tested, every campaign scaled alike. A contract pays its "
-        f"annual value over twelve months at a {pct(config['payback']['gross_margin'])} gross "
-        f"margin, {data.median_days_to_win:.0f} days after the lead on the median.",
+        f"annual value month by month at a {pct(config['payback']['gross_margin'])} gross "
+        f"margin, {data.median_days_to_win:.0f} days after the lead on the median, and is "
+        "assumed to renew after twelve months.",
         "",
         *table(
             [
@@ -316,7 +518,8 @@ def render(result: dict) -> str:
                 "Spend a day",
                 "Leads a week",
                 f"Leads expected in {watch_weeks} weeks (80 % range)",
-                "Weeks until the change shows",
+                "Weeks until the change may show",
+                "Weeks for a reliable read",
             ],
             [
                 [
@@ -326,6 +529,7 @@ def render(result: dict) -> str:
                     f"{w['leads_per_week_before']:.1f} → {w['leads_per_week_after']:.1f}",
                     f"{w['expected']:.0f} ({w['low']:.0f} to {w['high']:.0f})",
                     f"{w['weeks_to_see']:.0f}",
+                    f"{w['weeks_to_be_sure']:.0f}",
                 ]
                 for w in result["watch"]
             ],
@@ -333,13 +537,16 @@ def render(result: dict) -> str:
         up = next((w for w in result["watch"] if w["decision"] == "increase"), None)
         out += [
             f"- **Do not judge the move by lead counts after {watch_weeks} weeks.** The change "
-            "is smaller than the week-to-week noise, as the last column shows.",
+            "is smaller than the week-to-week noise. The last two columns compare equal "
+            "stretches before and after the move: the first is the wait after which the change "
+            "is as likely to be seen as missed, the second the wait after which it is seen four "
+            "times out of five.",
         ]
         if up:
             out.append(
-                f"- **Undo the increase** if the raised campaigns bring fewer than "
-                f"{up['low']:.0f} leads in {watch_weeks} weeks. That is below what they were "
-                "expected to bring even on a bad run."
+                f"- **Undo the increase** if, after {up['weeks_to_be_sure']:.0f} weeks, the "
+                f"raised campaigns are not above the {up['leads_per_week_before']:.1f} leads a "
+                "week they brought before. Earlier than that, a bad stretch proves nothing."
             )
         out += [
             "- **Check that the money was spent.** A campaign on a target cost or target return "
@@ -394,59 +601,7 @@ def render(result: dict) -> str:
     truth = result["truth"]
     section = 8
     if truth:
-        out += [
-            "## 8. Checked against the truth, and where the method breaks",
-            "",
-            "Tallybrook is simulated, so the real curve of every campaign is known. The planner "
-            "never reads it; it is used here only to score the plan.",
-            "",
-            *table(
-                ["Channel", "Elasticity estimated", "80 % range", "True elasticity"],
-                [
-                    [
-                        channel(name),
-                        f"{point:.2f}",
-                        f"{low:.2f} to {high:.2f}",
-                        f"{truth['elasticity'][name]:.2f}",
-                    ]
-                    for name, (point, low, high, _) in plan.elasticity.items()
-                ],
-            ),
-            *table(
-                ["With the same total spend", "Change in attributed value"],
-                [
-                    ["What the plan expects", signed(truth["predicted"], 2)],
-                    ["What the plan really delivers", signed(truth["realised"], 2)],
-                    ["The best possible plan under the same limits", signed(truth["best"], 2)],
-                    ["Sorting by average return, brand held out", signed(truth["naive"], 2)],
-                    [
-                        "Sorting by average return, brand included",
-                        signed(truth["naive_with_brand"], 2),
-                    ],
-                ],
-            ),
-            f"{truth['right']} of the {truth['moved']} campaigns moved were moved in the right "
-            f"direction. The next euro of the whole budget truly returns "
-            f"{eur(truth['true_next_euro'], 2)}; the planner's estimate is "
-            f"{eur(next(r for r in result['payback'] if r['change'] == 0)['next_euro'], 2)}.",
-            "",
-        ]
-        if max(truth["naive"], truth["naive_with_brand"]) >= 0.8 * truth["realised"]:
-            out += [
-                "Read the last two rows with care: **the shortcut does about as well as the "
-                "curves here.** Sorting campaigns by average return and moving one step picks "
-                "nearly the same winners and losers, because campaigns differ far more in "
-                "level than in how fast they saturate. What the curves add is not a better "
-                "ranking. It is the size of the gain, its range, the answer on the total budget "
-                "in section 5, and the refusal to move campaigns the data cannot rank.",
-                "",
-            ]
-        out += [
-            "That check is the easy one: the data was generated with the same kind of curve the "
-            "planner fits. So the method is rerun on simulated companies with the same "
-            f"campaigns under harder rules, {config['stress']['runs']} companies per rule.",
-            "",
-        ]
+        out += _truth_section(result)
     else:
         out += [
             "## 8. Where the method breaks",
@@ -477,25 +632,8 @@ def render(result: dict) -> str:
             for name, s in result["stress"].items()
         ],
     )
-    demand = result["stress"]["demand"]
-    ideal = result["stress"]["ideal"]
+    out += _stress_notes(result["stress"])
     out += [
-        f"- **When spend follows demand, the curves are wrong.** Weeks with more demand have "
-        f"more spend and more leads, and the method reads that as spend working. The "
-        f"elasticity error goes from {ideal['elasticity_error']:.2f} to "
-        f"{demand['elasticity_error']:.2f} and the plan expects "
-        f"{demand['predicted'] / demand['realised']:.1f} times what it delivers. This is the "
-        "normal situation in a real account, and the reason the expected gain in section 4 "
-        "should be read as an upper figure.",
-        f"- **The plan expects more than it delivers even under ideal rules** "
-        f"({signed(ideal['predicted'], 2)} against {signed(ideal['realised'], 2)}). Money goes "
-        "to the campaigns that look best, and some look best by luck.",
-        "- **The direction of the moves survives; the promised size does not.** Which "
-        "campaigns sit above or below the rest depends mostly on their level, which the data "
-        "pins down, not on the exact shape of the curve.",
-        "- **Sharing an elasticity across markets costs accuracy when small markets saturate "
-        "sooner.** More moves go the wrong way there than anywhere else.",
-        "",
         f"## {section + 1}. What this does not do",
         "",
         "- **It does not measure incrementality.** Only an experiment does: a holdout by "
