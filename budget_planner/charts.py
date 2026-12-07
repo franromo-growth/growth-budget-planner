@@ -47,7 +47,7 @@ def returns_chart(rows: list[dict], title: str) -> str:
     """Average return against next-euro return, one row per channel."""
     width, left, right, top, row = 720, 190, 24, 60, 34
     height = top + row * len(rows) + 40
-    high = math.ceil(max(r["average"] for r in rows) + 0.2)
+    high = math.ceil(max(max(r["average"], r["next"]) for r in rows) + 0.2)
 
     def x(value: float) -> float:
         return left + (width - left - right) * value / high

@@ -6,7 +6,7 @@ Every return in this report is annual contract value that the CRM attributes to 
 
 ## In short
 
-- Of 37 campaigns, the data supports moving 17: 8 up and 9 down. 4 show no evidence either way and 13 are not moved on principle. 85 € a day changes hands, 4.3 % of the budget.
+- Of 37 campaigns, the data supports moving 17: 8 up and 9 down. 1 more should go down and already sit at the lowest spend seen. 4 show no evidence either way and 13 are not moved on principle. 85 € a day changes hands, 4.3 % of the budget.
 - 2 more have the return to deserve a rise and no room to take it: `es_google_search_generic` loses impressions to rank, not to budget; `es_meta` has already reached most of its audience. There the lever is not the budget.
 - Expected effect with the same total spend: +1.5 % attributed contract value (+0.9 % to +2.2 %), about 13,791 € a year. It is a small gain, and an upper figure: scored against the truth the plan delivers less than it expects (section 8).
 - The average return overstates what more budget would bring: across the channels the plan can move, by a factor of 1.3 to 1.9.
@@ -47,7 +47,7 @@ For each channel, the elasticity: the percentage of extra leads that 1 % more sp
 | Meta retargeting | 1.09 | 0.75 to 1.45 | 4 | 0.00 | Yes: needs a test |
 | LinkedIn retargeting | 1.21 | 0.26 to 1.50 | 2 | 2.00 | Yes: needs a test |
 
-Demand moves with the calendar, and it moves leads whatever the budget. The fit takes it into account through a demand index: organic clicks on the brand name, week by week. “Leads follow demand” is how much of a swing in demand shows in leads at the same spend (1 means all of it).
+Demand moves with the calendar, and it moves leads whatever the budget. The fit takes it into account through a demand index: organic clicks on the brand name, week by week. “Leads follow demand” is how much of a swing in demand shows in leads at the same spend (1 means all of it). For LinkedIn retargeting the figure sits at the limit the fit allows: its leads are too few to measure it.
 
 Where spend itself follows demand, as in search, more searches bring more spend and more leads together, and the elasticity is the least reliable of the table. A budget change decided on purpose, and watched as in section 6, is the only way to confirm it.
 
@@ -136,7 +136,7 @@ The same plan as a file: `plan.csv`.
 
 ## 5. Is the total budget the right size?
 
-Not a search for the best total, which would mean guessing far outside what has been observed. Three sizes are tested, every campaign scaled alike. Brand search and retargeting are left out: their spend follows demand and site traffic, a larger budget there would not be spent, and their return would flatter the answer. A contract pays its annual value month by month at a 80 % gross margin, 48 days after the lead on the median, and is assumed to renew after twelve months.
+Not a search for the best total, which would mean guessing far outside what has been observed. Three sizes are tested, every campaign scaled alike. Brand search and retargeting are left out: their spend follows demand and site traffic, a larger budget there would not be spent, and their return would flatter the answer. A contract pays its annual value month by month at a gross margin of 80 %, 48 days after the lead on the median, and is assumed to renew after twelve months.
 
 | Budget without brand and retargeting | A day | Average euro pays back in | Next euro pays back in (80 % range) | Inside 18 months | Budget outside observed spend |
 |---|---|---|---|---|---|
@@ -293,4 +293,5 @@ Known truth: 85 % of brand leads were built to arrive without the campaign.
 - **It does not see effects between channels**, such as Meta or LinkedIn creating the demand that brand search collects.
 - **It does not know sales capacity.** More leads in a market are worth less if nobody can call them.
 - **It does not plan beyond one step.** Curves say little far from the spend they were fitted on.
+- **It does not measure a campaign's ceiling.** It reads what the platforms report: impression share, frequency, audience reached. Those are their own estimates.
 - **It does not touch any account.** It writes a report and a file.

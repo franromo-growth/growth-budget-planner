@@ -86,7 +86,14 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"- Of {len(plan.items)} campaigns, the data supports moving {len(moved)}: "
         f"{sum(i.planned > i.current for i in moved)} up and "
         f"{sum(i.planned < i.current for i in moved)} down. "
-        f"{count['no evidence']} show no evidence either way and {count['fixed']} are not "
+        + (
+            f"{held} more should go down and already sit at the lowest spend seen. "
+            if (
+                held := sum(i.decision == "decrease" and i.planned == i.current for i in plan.items)
+            )
+            else ""
+        )
+        + f"{count['no evidence']} show no evidence either way and {count['fixed']} are not "
         f"moved on principle. {eur(plan.moved)} a day changes hands, "
         f"{pct(plan.moved / plan.budget, 1)} of the budget.",
         *(
@@ -172,7 +179,7 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
     return lines
 
 
-def _demand_notes(data) -> list[str]:
+def _demand_notes(data, plan) -> list[str]:
     if not data.has_demand:
         return [
             "No demand index was available (`non_paid_weekly.csv` is missing), so a busy "
@@ -184,7 +191,13 @@ def _demand_notes(data) -> list[str]:
         "Demand moves with the calendar, and it moves leads whatever the budget. The fit "
         "takes it into account through a demand index: organic clicks on the brand name, "
         "week by week. “Leads follow demand” is how much of a swing in demand shows in leads "
-        "at the same spend (1 means all of it).",
+        "at the same spend (1 means all of it)."
+        + "".join(
+            f" For {channel(name)} the figure sits at the limit the fit allows: its leads "
+            "are too few to measure it."
+            for name, (g, _) in plan.demand.items()
+            if g >= 1.99
+        ),
         "",
         "Where spend itself follows demand, as in search, more searches bring more spend and "
         "more leads together, and the elasticity is the least reliable of the table. A "
@@ -708,7 +721,7 @@ def render(result: dict) -> str:
                 for name, (point, low, high, n) in plan.elasticity.items()
             ],
         ),
-        *_demand_notes(data),
+        *_demand_notes(data, plan),
     ]
     example = max(
         (i for i in plan.items if i.planned != i.current),
@@ -808,8 +821,9 @@ def render(result: dict) -> str:
         "retargeting are left out: their spend follows demand and site traffic, a larger "
         "budget there would not be spent, and their return would flatter the answer. A "
         "contract pays its "
-        f"annual value month by month at a {pct(config['payback']['gross_margin'])} gross "
-        f"margin, {data.median_days_to_win:.0f} days after the lead on the median, and is "
+        "annual value month by month at a gross margin of "
+        f"{pct(config['payback']['gross_margin'])}, "
+        f"{data.median_days_to_win:.0f} days after the lead on the median, and is "
         "assumed to renew after twelve months.",
         "",
         *table(
@@ -977,6 +991,8 @@ def render(result: dict) -> str:
         "nobody can call them.",
         "- **It does not plan beyond one step.** Curves say little far from the spend they "
         "were fitted on.",
+        "- **It does not measure a campaign's ceiling.** It reads what the platforms report: "
+        "impression share, frequency, audience reached. Those are their own estimates.",
         "- **It does not touch any account.** It writes a report and a file.",
         "",
     ]

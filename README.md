@@ -194,7 +194,7 @@ the method, what each one costs and what was left out. The short version:
 | One elasticity per channel | One per campaign, too noisy to estimate |
 | Move only with 70 % evidence | Equalising every campaign's return |
 | One 15 % step inside observed spend | A jump to the computed optimum |
-| Brand and tiny campaigns not moved | Treating every budget as a lever |
+| Brand, retargeting and tiny campaigns not moved | Treating every budget as a lever |
 | A demand index in the fit | Reading a busy season as spend working |
 | Brand judged by a holdout | Brand judged by its attributed return |
 | A rise needs room in the platform | Trusting that a larger budget is spent |
