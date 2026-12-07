@@ -28,13 +28,13 @@ true response curves are known, so the plan can be scored
 | Question | Answer in the committed report |
 |---|---|
 | Does brand search earn its €4.54 per euro? | No. Switched off in France for 8 weeks, 88% of its clicks (60% to 115%) arrived anyway. Its return is nearer €0.56 |
-| What if budget follows the best average return? | It goes to brand search and retargeting. That promises +3.83% and delivers +0.16% |
+| What if budget follows the best average return? | It goes to brand search and retargeting. That promises +3.81% and delivers +0.12% |
 | Does the total budget pay back? | Not at the margin. The next euro takes 21 months against a limit of 18 months. No channel of five clearly passes |
 | Which channel is the open question? | LinkedIn, a third of the budget, takes 23 months even on its average euro |
 | What should change now? | 11 campaigns down a step and 1 up. €140 a day is freed, €7 is re-spent and €133 is kept: 6.8% less spend for 2.8% less attributed value |
 | Which campaigns deserve a rise and cannot take it? | 2. One search campaign loses its impressions to rank, one Meta campaign has used up its audience |
 
-Each euro the plan stops spending was returning €0.53, against the €0.91 a
+Each euro the plan stops spending was returning €0.52, against the €0.91 a
 euro needs to pay back in 18 months. Scored against the true curves,
 ceilings and lead values, which the planner never reads, and counting the
 money kept at that €0.91:
@@ -42,10 +42,10 @@ money kept at that €0.91:
 | Check | This data | Average of eight other random versions |
 |---|---|---|
 | Moves in the right direction | 12 of 12 | 108 of 116 |
-| Net gain the plan expects | +2.08% | +2.37% |
+| Net gain the plan expects | +2.10% | +2.35% |
 | Net gain the plan delivers | +2.79% | +2.82% |
 | Best possible plan under the same limits | +3.13% | +3.13% |
-| Shortcut: sort by average return, total held fixed | +1.30% | +0.62% |
+| Shortcut: sort by average return, total held fixed | +1.30% | +0.60% |
 
 What the report says against itself:
 
@@ -55,7 +55,7 @@ What the report says against itself:
   euro pays back, and can stop spending it. That needs a next-euro return,
   which is what the curves are for.
 - **It expects more than it delivers where spend follows demand**: rerun on
-  simulated companies of that kind, it expects +1.77% and delivers +0.96%.
+  simulated companies of that kind, it expects +1.82% and delivers +1.00%.
 - **One step cannot be read in leads.** So the report proposes three tests
   that would settle more, sooner: a second brand holdout, a first
   retargeting holdout, and one larger move in generic search.

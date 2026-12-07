@@ -8,7 +8,7 @@ Every return in this report is annual contract value that the CRM attributes to 
 
 - Of 37 campaigns, the data supports moving 12: 1 up and 11 down. 1 more should go down and are already at the lowest spend seen. 6 show no evidence either way and 13 are not moved on principle. €140 a day is freed, 7.2% of the budget: €7 is re-spent and €133 is kept, €48,539 a year.
 - 2 more have the return to deserve a rise and no room to take it: `es_google_search_generic` loses impressions to rank, not to budget; `es_meta` has already reached most of its audience. There the lever is not the budget.
-- Expected effect: -2.8% attributed contract value for 6.8% less spend. Each euro kept was returning €0.53, against the €0.91 a euro needs to pay back in 18 months. Counting the money kept at that rate, the net gain is +2.1% (+1.2% to +2.8%), about €18,761 a year. It is an optimistic estimate: section 8 scores it against the truth.
+- Expected effect: -2.8% attributed contract value for 6.8% less spend. Each euro kept was returning €0.52, against the €0.91 a euro needs to pay back in 18 months. Counting the money kept at that rate, the net gain is +2.1% (+1.2% to +2.8%), about €18,863 a year. It is an optimistic estimate: section 8 scores it against the truth.
 - The average return overstates what more budget would bring: across the channels the plan can move, by a factor of 1.3 to 1.9.
 - Google Search, brand shows the best return, €4.54 per euro, and it is the figure to trust least. When it was switched off in FR for 8 weeks, about 88% of its clicks (60% to 115%) arrived anyway through the organic result (section 9).
 - Brand search and retargeting aside, the average euro pays back in 16 months. The next euro takes 21 (18 to 25), beyond the 18-month limit. The case for growing the total budget is not there. It fails with 20% less budget too, so by this test the budget is too large at the margin, and no channel clearly passes on its own. LinkedIn does not pay back in time even on the average euro (section 5).
@@ -24,10 +24,10 @@ The average return says what a campaign has done with all its budget. The next-e
 | Channel | Campaigns | Spend a day | Average euro returns | Next euro returns |
 |---|---|---|---|---|
 | Google Search, brand | 6 | €92 | €4.54 | Not read |
-| Meta retargeting | 4 | €27 | €3.12 | Not read |
+| Meta retargeting | 4 | €27 | €3.11 | Not read |
 | Google Search, generic | 6 | €576 | €1.37 | €1.03 |
 | Performance Max | 6 | €292 | €1.23 | €0.82 |
-| Meta | 6 | €279 | €1.12 | €0.69 |
+| Meta | 6 | €279 | €1.10 | €0.68 |
 | Microsoft Search | 1 | €64 | €1.01 | €0.52 |
 | LinkedIn retargeting | 2 | €28 | €0.95 | Not read |
 | LinkedIn | 6 | €592 | €0.70 | €0.52 |
@@ -63,14 +63,14 @@ A lead's value comes from `crm-to-bidding`, by market, company size and email ty
 
 | Channel | MQLs seen | MQLs predicted | Deals won | Deals predicted | Ratio used |
 |---|---|---|---|---|---|
-| Google Search, brand | 449 | 342 | 23 | 26.9 | 1.20 |
-| Google Search, generic | 824 | 774 | 55 | 47.8 | 1.16 |
-| Performance Max | 419 | 478 | 23 | 24.0 | 0.87 |
-| Meta | 382 | 546 | 17 | 22.0 | 0.65 |
+| Google Search, brand | 449 | 341 | 23 | 26.8 | 1.20 |
+| Google Search, generic | 824 | 773 | 55 | 47.6 | 1.16 |
+| Performance Max | 419 | 478 | 23 | 23.8 | 0.87 |
+| Meta | 391 | 547 | 16 | 22.3 | 0.64 |
 | LinkedIn | 411 | 366 | 25 | 23.8 | 1.14 |
 | Microsoft Search | 60 | 62 | 3 | 3.5 | 0.96 |
 | Meta retargeting | 112 | 94 | 6 | 6.6 | 1.13 |
-| LinkedIn retargeting | 31 | 24 | 2 | 1.9 | 1.12 |
+| LinkedIn retargeting | 31 | 24 | 2 | 1.8 | 1.13 |
 
 Only leads older than 90 days are counted, so that recent leads which have not had time to close do not drag the ratio down.
 
@@ -88,42 +88,42 @@ A good return is not enough to raise a budget: the platform must have somewhere 
 
 | Campaign | Average euro | Next euro (80% range) | Chance it clears the bar | Decision | Spend a day | What its platform reports |
 |---|---|---|---|---|---|---|
-| `be_google_search_generic` | €1.93 | €1.45 (1.02 to 1.98) | 96% | Increase, as a test | €46 → €53 | impression share 30%, lost to budget 45%, to rank 25% |
-| `es_meta` | €2.01 | €1.24 (0.78 to 1.80) | 79% | Cannot rise | €33 | audience reached 86%, frequency 4.3 a week: has already reached most of its audience |
-| `es_google_search_generic` | €1.64 | €1.23 (0.84 to 1.67) | 84% | Cannot rise | €65 | impression share 36%, lost to budget 5%, to rank 60%: loses impressions to rank, not to budget |
-| `nl_google_pmax` | €1.14 | €0.76 (0.49 to 1.11) | 26% | Decrease | €20 → €17 | spends 97% of its budget |
+| `be_google_search_generic` | €1.93 | €1.45 (1.01 to 2.00) | 96% | Increase, as a test | €46 → €53 | impression share 30%, lost to budget 45%, to rank 25% |
+| `es_google_search_generic` | €1.66 | €1.25 (0.85 to 1.69) | 85% | Cannot rise | €65 | impression share 36%, lost to budget 5%, to rank 60%: loses impressions to rank, not to budget |
+| `es_meta` | €2.00 | €1.23 (0.78 to 1.79) | 78% | Cannot rise | €33 | audience reached 86%, frequency 4.3 a week: has already reached most of its audience |
+| `nl_google_pmax` | €1.14 | €0.76 (0.49 to 1.11) | 25% | Decrease | €20 → €17 | spends 97% of its budget |
 | `de_google_pmax` | €1.00 | €0.67 (0.45 to 0.95) | 12% | Decrease | €128 → €108 | spends 97% of its budget |
-| `be_meta` | €1.06 | €0.65 (0.41 to 0.96) | 13% | Decrease | €29 → €24 | audience reached 40%, frequency 1.8 a week |
-| `be_linkedin` | €0.79 | €0.59 (0.37 to 0.87) | 8% | Decrease | €72 → €62 | audience reached 49%, frequency 2.2 a week |
-| `fr_meta` | €0.96 | €0.59 (0.38 to 0.86) | 7% | Decrease | €80 → €68 | audience reached 40%, frequency 1.8 a week |
-| `nl_meta` | €0.93 | €0.57 (0.35 to 0.85) | 7% | Decrease | €17 → €15 | audience reached 40%, frequency 1.8 a week |
-| `de_linkedin` | €0.74 | €0.55 (0.36 to 0.83) | 6% | Decrease | €253 → €215 | audience reached 63%, frequency 2.9 a week |
+| `be_meta` | €1.05 | €0.64 (0.40 to 0.95) | 13% | Decrease | €29 → €24 | audience reached 40%, frequency 1.8 a week |
+| `be_linkedin` | €0.79 | €0.59 (0.37 to 0.88) | 9% | Decrease | €72 → €62 | audience reached 49%, frequency 2.2 a week |
+| `fr_meta` | €0.94 | €0.58 (0.37 to 0.84) | 6% | Decrease | €80 → €68 | audience reached 40%, frequency 1.8 a week |
+| `nl_meta` | €0.92 | €0.56 (0.34 to 0.84) | 6% | Decrease | €17 → €15 | audience reached 40%, frequency 1.8 a week |
+| `de_linkedin` | €0.74 | €0.56 (0.36 to 0.83) | 6% | Decrease | €253 → €215 | audience reached 63%, frequency 2.9 a week |
 | `de_microsoft_search` | €1.01 | €0.52 (0.05 to 0.88) | 9% | Decrease | €64 → €54 | impression share 59%, lost to budget 16%, to rank 25% |
-| `fr_linkedin` | €0.66 | €0.50 (0.33 to 0.71) | 1% | Decrease | €129 → €110 | audience reached 34%, frequency 1.6 a week |
-| `es_linkedin` | €0.63 | €0.47 (0.30 to 0.68) | 1% | Decrease | €55 → €47 | audience reached 40%, frequency 1.8 a week |
-| `it_linkedin` | €0.57 | €0.43 (0.28 to 0.61) | 1% | Decrease | €38, already at the edge of what it has spent | audience reached 28%, frequency 1.4 a week |
-| `de_meta` | €0.69 | €0.42 (0.28 to 0.59) | 0% | Decrease | €84 → €72 | audience reached 39%, frequency 1.8 a week |
-| `it_meta` | €1.83 | €1.13 (0.72 to 1.65) | 71% | Borderline | €35 | audience reached 44%, frequency 2.0 a week |
-| `es_google_pmax` | €1.67 | €1.12 (0.73 to 1.64) | 70% | Borderline | €36 | spends 98% of its budget |
+| `fr_linkedin` | €0.65 | €0.49 (0.33 to 0.71) | 1% | Decrease | €129 → €110 | audience reached 34%, frequency 1.6 a week |
+| `es_linkedin` | €0.64 | €0.48 (0.31 to 0.69) | 1% | Decrease | €55 → €47 | audience reached 40%, frequency 1.8 a week |
+| `it_linkedin` | €0.58 | €0.43 (0.28 to 0.62) | 1% | Decrease | €38, already at the edge of what it has spent | audience reached 28%, frequency 1.4 a week |
+| `de_meta` | €0.68 | €0.42 (0.28 to 0.58) | 0% | Decrease | €84 → €72 | audience reached 39%, frequency 1.8 a week |
+| `es_google_pmax` | €1.69 | €1.13 (0.74 to 1.66) | 71% | Borderline | €36 | spends 98% of its budget |
+| `it_meta` | €1.81 | €1.11 (0.71 to 1.63) | 69% | Borderline | €35 | audience reached 44%, frequency 2.0 a week |
 | `it_google_search_generic` | €1.46 | €1.09 (0.76 to 1.54) | 72% | Borderline | €82 | impression share 57%, lost to budget 23%, to rank 21% |
-| `it_google_pmax` | €1.52 | €1.02 (0.68 to 1.46) | 60% | No evidence | €27 | spends 97% of its budget |
-| `fr_google_search_generic` | €1.30 | €0.98 (0.69 to 1.34) | 58% | No evidence | €162 | impression share 39%, lost to budget 37%, to rank 25% |
-| `de_google_search_generic` | €1.21 | €0.91 (0.65 to 1.23) | 45% | No evidence | €179 | impression share 33%, lost to budget 37%, to rank 30% |
-| `fr_google_pmax` | €1.32 | €0.88 (0.60 to 1.25) | 42% | No evidence | €58 | spends 98% of its budget |
-| `nl_google_search_generic` | €1.17 | €0.88 (0.60 to 1.21) | 40% | No evidence | €42 | impression share 49%, lost to budget 22%, to rank 28% |
-| `be_google_pmax` | €1.31 | €0.88 (0.60 to 1.21) | 42% | No evidence | €24 | spends 98% of its budget |
-| `es_google_search_brand` | €6.11 | Not read |  | Not moved | €10 | impression share 92%, lost to budget 3%, to rank 5% |
-| `be_google_search_brand` | €5.95 | Not read |  | Not moved | €9 | impression share 89%, lost to budget 6%, to rank 5% |
+| `it_google_pmax` | €1.52 | €1.02 (0.67 to 1.46) | 60% | No evidence | €27 | spends 97% of its budget |
+| `fr_google_search_generic` | €1.29 | €0.97 (0.68 to 1.33) | 56% | No evidence | €162 | impression share 39%, lost to budget 37%, to rank 25% |
+| `de_google_search_generic` | €1.22 | €0.91 (0.65 to 1.23) | 45% | No evidence | €179 | impression share 33%, lost to budget 37%, to rank 30% |
+| `nl_google_search_generic` | €1.18 | €0.88 (0.60 to 1.22) | 40% | No evidence | €42 | impression share 49%, lost to budget 22%, to rank 28% |
+| `be_google_pmax` | €1.31 | €0.88 (0.59 to 1.22) | 42% | No evidence | €24 | spends 98% of its budget |
+| `fr_google_pmax` | €1.31 | €0.88 (0.59 to 1.24) | 41% | No evidence | €58 | spends 98% of its budget |
+| `es_google_search_brand` | €6.18 | Not read |  | Not moved | €10 | impression share 92%, lost to budget 3%, to rank 5% |
+| `be_google_search_brand` | €5.96 | Not read |  | Not moved | €9 | impression share 89%, lost to budget 6%, to rank 5% |
 | `nl_google_search_brand` | €4.88 | Not read |  | Not moved | €5 | impression share 91%, lost to budget 4%, to rank 5% |
-| `fr_google_search_brand` | €4.41 | Not read |  | Not moved | €25 | impression share 89%, lost to budget 6%, to rank 5% |
+| `fr_google_search_brand` | €4.38 | Not read |  | Not moved | €25 | impression share 89%, lost to budget 6%, to rank 5% |
 | `it_meta_retargeting` | €4.29 | Not read |  | Not moved | €4 | audience reached 86%, frequency 4.2 a week |
-| `it_google_search_brand` | €4.12 | Not read |  | Not moved | €9 | impression share 86%, lost to budget 9%, to rank 5% |
-| `es_meta_retargeting` | €4.03 | Not read |  | Not moved | €4 | audience reached 83%, frequency 4.2 a week |
+| `it_google_search_brand` | €4.13 | Not read |  | Not moved | €9 | impression share 86%, lost to budget 9%, to rank 5% |
+| `es_meta_retargeting` | €4.07 | Not read |  | Not moved | €4 | audience reached 83%, frequency 4.2 a week |
 | `de_google_search_brand` | €3.83 | Not read |  | Not moved | €33 | impression share 90%, lost to budget 5%, to rank 5% |
-| `fr_meta_retargeting` | €2.98 | Not read |  | Not moved | €10 | audience reached 89%, frequency 4.5 a week |
-| `de_meta_retargeting` | €2.52 | Not read |  | Not moved | €11 | audience reached 79%, frequency 3.7 a week |
+| `fr_meta_retargeting` | €2.94 | Not read |  | Not moved | €10 | audience reached 89%, frequency 4.5 a week |
+| `de_meta_retargeting` | €2.51 | Not read |  | Not moved | €11 | audience reached 79%, frequency 3.7 a week |
 | `de_linkedin_retargeting` | €1.10 | Not read |  | Not moved | €16 | audience reached 82%, frequency 4.0 a week |
-| `fr_linkedin_retargeting` | €0.76 | Not read |  | Not moved | €12 | audience reached 84%, frequency 4.1 a week |
+| `fr_linkedin_retargeting` | €0.75 | Not read |  | Not moved | €12 | audience reached 84%, frequency 4.1 a week |
 | `nl_linkedin` | €0.62 | €0.47 (0.28 to 0.73) | 3% | Not moved | €44 | audience reached 60%, frequency 2.6 a week |
 
 “Increase, as a test”: the channel's spend follows demand (section 2), so its curve is the least reliable here. Brand search and retargeting are held fixed for that reason. These campaigns are not, because their platform shows impressions lost to budget, which is evidence of room that does not come from the curve. The rise is still a test of the curve: make it as section 6 describes, in few markets and against the others.
@@ -138,7 +138,7 @@ Not moved:
 
 `nl_linkedin` is too small for a curve and large enough for a decision. It spends €44 a day, €15,916 a year, for under one lead a week. Its average euro returns €0.62, which takes 26 months to pay back against a limit of 18. The plan does not move it. Someone should decide whether it stays.
 
-Expected effect: -2.8% attributed contract value for 6.8% less spend. Each euro kept was returning €0.53, against the €0.91 a euro needs to pay back in 18 months. Counting the money kept at that rate, the net gain is +2.1% (+1.2% to +2.8%), about €18,761 a year. Read it as an optimistic estimate. The range covers the curves, the value of a lead and the channel ratio, but it is computed on the same data that picked the campaigns, so luck in the picking is counted as gain. It does not cover attribution, or a curve of another shape. Section 8 measures how much the plan delivers of what it expects.
+Expected effect: -2.8% attributed contract value for 6.8% less spend. Each euro kept was returning €0.52, against the €0.91 a euro needs to pay back in 18 months. Counting the money kept at that rate, the net gain is +2.1% (+1.2% to +2.8%), about €18,863 a year. Read it as an optimistic estimate. The range covers the curves, the value of a lead and the channel ratio, but it is computed on the same data that picked the campaigns, so luck in the picking is counted as gain. It does not cover attribution, or a curve of another shape. Section 8 measures how much the plan delivers of what it expects.
 
 How large this lever is depends on the account: how far the campaigns' next-euro returns are from the bar, how much of the budget is in the weak ones, and how far a step may go. Here the next euro returns from €0.42 to €1.45. Weigh the result against the other levers: what signal the bidder receives, whether conversions arrive, and whether the channels cause the sales they are credited with.
 
@@ -162,7 +162,7 @@ Scaling every campaign alike hides where the answer comes from. The same test ch
 |---|---|---|---|---|---|
 | Google Search, generic | €576 | 12 months | 16 months (13 to 20) | Not established | 20 months |
 | Performance Max | €292 | 14 months | 20 months (16 to 26) | Not established | 22 months |
-| Meta | €279 | 15 months | 23 months (18 to 32) | Not established | 25 months |
+| Meta | €279 | 15 months | 24 months (18 to 33) | Not established | 25 months |
 | LinkedIn | €592 | 23 months | 30 months (22 to 42) | No | 29 months |
 | Microsoft Search | €64 | 16 months | 30 months (19 to 279) | No | 27 months |
 
@@ -205,12 +205,12 @@ Same method, same values, counting the leads each platform reports instead of th
 | Meta retargeting | 348 | 266 | Not read | Not read |
 | Google Search, generic | 2,066 | 2,180 | €0.97 | €1.03 |
 | Performance Max | 1,342 | 1,429 | €0.76 | €0.82 |
-| Meta | 2,274 | 1,750 | €0.92 | €0.69 |
+| Meta | 2,274 | 1,750 | €0.91 | €0.68 |
 | Microsoft Search | 158 | 167 | €0.54 | €0.52 |
 | LinkedIn retargeting | 67 | 71 | Not read | Not read |
 | LinkedIn | 955 | 994 | €0.50 | €0.52 |
 
-Meta reports 30% more leads than the CRM holds, which lifts its next-euro return from €0.69 to €0.92. 6 of 37 decisions change when the platforms' counts are used: `fr_google_pmax`, `es_google_pmax`, `it_google_search_generic`, `it_meta`, `be_meta`, `nl_meta`.
+Meta reports 30% more leads than the CRM holds, which lifts its next-euro return from €0.68 to €0.91. 5 of 37 decisions change when the platforms' counts are used: `fr_google_pmax`, `es_google_pmax`, `it_google_search_generic`, `it_meta`, `be_meta`.
 
 ## 8. Checked against the truth, and where the method breaks
 
@@ -259,37 +259,37 @@ The plan holds back 2 campaigns whose return asked for a rise. In truth 2 of the
 | Google Search, brand | 1.20 | 1.82 |
 | Google Search, generic | 1.16 | 1.08 |
 | Performance Max | 0.87 | 0.74 |
-| Meta | 0.65 | 0.50 |
-| LinkedIn | 1.14 | 1.09 |
+| Meta | 0.64 | 0.50 |
+| LinkedIn | 1.14 | 1.10 |
 | Microsoft Search | 0.96 | 0.87 |
-| Meta retargeting | 1.13 | 1.29 |
-| LinkedIn retargeting | 1.12 | 1.19 |
+| Meta retargeting | 1.13 | 1.30 |
+| LinkedIn retargeting | 1.13 | 1.20 |
 
 The plan is scored twice. First on its curves alone, taking the planner's value of a lead as right. Then on everything, with the true value of a lead, counting for brand search and retargeting only the leads that would be lost without the campaign. In both, no campaign can spend past its true ceiling: the searches or the audience run out. The figures are net gains, as in section 4: the value added or given up, plus the money no longer spent counted at €0.91 per euro. The shortcut holds the total fixed, so it cannot stop spending where money does not pay back.
 
 | Net gain | Curves alone | Curves and lead values |
 |---|---|---|
-| What the plan expects | +2.08% |  |
-| What the plan really delivers | +1.71% | +2.79% |
-| The best possible plan under the same limits | +1.97% | +3.13% |
-| Sorting by average return, brand and retargeting held out | +0.98% | +1.30% |
-| Sorting by average return, brand and retargeting included | +0.04% | +0.16% |
+| What the plan expects | +2.10% |  |
+| What the plan really delivers | +1.73% | +2.79% |
+| The best possible plan under the same limits | +1.99% | +3.13% |
+| Sorting by average return, brand and retargeting held out | +0.99% | +1.30% |
+| Sorting by average return, brand and retargeting included | +0.03% | +0.12% |
 | Campaigns moved in the right direction | 12 of 12 | 12 of 12 |
 
 Brand search and retargeting aside, the next euro of the budget truly returns €0.67; the planner's estimate is €0.76.
 
 - **The plan is ahead of the shortcut, and not because it ranks better.** Inside a channel the next euro ranks campaigns exactly as the average return does, and between channels the elasticities are too uncertain to reorder them well. The difference is the bar. The shortcut asks which campaign is better than another and moves money between them. The plan asks whether a euro pays back, and stops spending the ones that do not. That question needs a next-euro return, which is what the curves are for.
-- **Funding brand and retargeting looks best and is not.** On the fitted curves, letting the shortcut move money into them promises +3.83%. In truth it gives +0.16%, less than leaving them out: they spend what the searches and the site's visitors allow, so the extra budget is not spent, and the campaigns that gave it up lose their leads. A table of spend and leads cannot show that, which is why the plan leaves them alone and section 9 reads the holdout.
+- **Funding brand and retargeting looks best and is not.** On the fitted curves, letting the shortcut move money into them promises +3.81%. In truth it gives +0.12%, less than leaving them out: they spend what the searches and the site's visitors allow, so the extra budget is not spent, and the campaigns that gave it up lose their leads. A table of spend and leads cannot show that, which is why the plan leaves them alone and section 9 reads the holdout.
 
 One dataset can be lucky. The same company generated 8 more times with other random numbers, planned and scored the same way, on average:
 
 | Net gain | Curves alone | Curves and lead values |
 |---|---|---|
-| What the plan expects | +2.37% |  |
-| What the plan really delivers | +2.21% | +2.82% |
-| The best possible plan under the same limits | +2.33% | +3.13% |
-| Sorting by average return, brand and retargeting held out | +0.44% | +0.62% |
-| Sorting by average return, brand and retargeting included | -0.31% | -0.37% |
+| What the plan expects | +2.35% |  |
+| What the plan really delivers | +2.20% | +2.82% |
+| The best possible plan under the same limits | +2.31% | +3.13% |
+| Sorting by average return, brand and retargeting held out | +0.44% | +0.60% |
+| Sorting by average return, brand and retargeting included | -0.30% | -0.37% |
 | Campaigns moved in the right direction | 114 of 116 | 108 of 116 |
 | Delivered gain inside the stated range | 8 of 8 versions | 6 of 8 versions |
 
@@ -297,12 +297,12 @@ Even that is the easy check: the data was generated with the same kind of curve 
 
 | Rules of the simulated company | Elasticity error | Moves in the right direction | Plan expects | Plan delivers | Best possible |
 |---|---|---|---|---|---|
-| Power curve, spend moves on its own | 0.11 | 200 of 214 | +2.54% | +2.21% | +2.24% |
-| The curve flattens towards a ceiling | 0.13 | 194 of 202 | +2.41% | +2.07% | +2.17% |
-| Spend follows demand | 0.39 | 154 of 218 | +1.77% | +0.96% | +2.39% |
-| Small markets saturate sooner | 0.16 | 187 of 198 | +2.53% | +1.95% | +2.17% |
+| Power curve, spend moves on its own | 0.11 | 199 of 213 | +2.56% | +2.22% | +2.25% |
+| The curve flattens towards a ceiling | 0.13 | 192 of 199 | +2.42% | +2.09% | +2.18% |
+| Spend follows demand | 0.39 | 154 of 217 | +1.82% | +1.00% | +2.41% |
+| Small markets saturate sooner | 0.16 | 186 of 198 | +2.54% | +1.96% | +2.18% |
 
-- **The plan expects more than it delivers under every rule**: from 1.15 times (power curve, spend moves on its own) to 1.84 times (spend follows demand). Money goes to the campaigns that look best, and some look best by luck.
+- **The plan expects more than it delivers under every rule**: from 1.15 times (power curve, spend moves on its own) to 1.83 times (spend follows demand). Money goes to the campaigns that look best, and some look best by luck.
 - **The direction of the moves holds better than their promised size**: from 71% of moves in the right direction (spend follows demand) to 96% (the curve flattens towards a ceiling).
 - **The curves are furthest off under the rule “spend follows demand”** (elasticity error 0.39, against 0.11 under ideal rules).
 - **Spend that follows demand is the case to worry about in a real account.** Weeks with more demand have more spend and more leads, and the method reads that as spend working. How large the error is depends on how much of the movement in spend was decided and how much followed demand. In these simulated companies the quarterly budget changes are larger than the swings in demand. Where budgets only follow demand, the curves would say nothing.

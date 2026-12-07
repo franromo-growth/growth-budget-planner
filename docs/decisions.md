@@ -163,7 +163,7 @@ average return, move one step from the bottom half to the top half.
 
 **Why.** It is the honest control, and it says where the plan's gain comes
 from. In the committed report the shortcut delivers +1.30% against the
-plan's +2.79%, and +0.62% against +2.82% across eight other versions. The
+plan's +2.79%, and +0.60% against +2.82% across eight other versions. The
 plan is not ahead because it ranks better: every campaign of a channel
 shares one elasticity, so inside a channel the next euro ranks campaigns
 exactly as the average return does, and the order between channels rests
@@ -174,8 +174,8 @@ showed that comparing campaigns with one another was the wrong question.
 
 The shortcut has one failure, and it is the expensive one. Nothing in it
 stops money from going to brand search and retargeting, the best average
-returns in the account. On the fitted curves that version promises +3.83%.
-In truth it delivers +0.16%: they spend what the searches and the site's
+returns in the account. On the fitted curves that version promises +3.81%.
+In truth it delivers +0.12%: they spend what the searches and the site's
 visitors allow, the extra budget is not spent, and the campaigns that gave
 it up lose their leads.
 
@@ -379,7 +379,7 @@ campaigns that failed. A reviewer put it plainly: the plan and the verdict
 answered different questions. With the bar, they answer the same one. In
 the committed report 12 campaigns give a step, one campaign clears the bar
 with room, and €133 a day of €1,950 is kept. Each euro kept was returning
-€0.53.
+€0.52.
 
 **What it costs.** The bar is an assumption: the limit, the margin, renewal
 and media cost alone. A business with another limit gets another plan, so
