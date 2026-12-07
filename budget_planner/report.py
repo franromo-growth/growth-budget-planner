@@ -16,6 +16,8 @@ CHANNEL_NAME = {
     "linkedin": "LinkedIn",
     "microsoft_search": "Microsoft Search",
 }
+BRAND_SECTION = 9
+FOLLOWS_DEMAND = 0.3  # correlation of spend with the demand index above which to say so
 DECISION = {
     "increase": "Increase",
     "decrease": "Decrease",
@@ -90,20 +92,40 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         "It is a small gain, and an upper figure: scored against the truth the plan delivers "
         "less than it expects (section 8).",
     ]
-    top = by_channel[0]
+    fixed = set(config["plan"]["fixed_channels"])
+    movable = [r for r in by_channel if r["channel"] not in fixed]
     lines.append(
-        f"- {top['label']} has the best average return, {eur(top['average'], 2)} per euro, "
-        f"but its next euro returns {eur(top['next'], 2)}: the average overstates what more "
-        f"budget would bring by a factor of {top['average'] / top['next']:.1f}. Across "
-        f"channels the factor runs from "
-        f"{min(r['average'] / r['next'] for r in by_channel):.1f} to "
-        f"{max(r['average'] / r['next'] for r in by_channel):.1f}."
+        "- The average return overstates what more budget would bring: across the channels "
+        "the plan can move, by a factor of "
+        f"{min(r['average'] / r['next'] for r in movable):.1f} to "
+        f"{max(r['average'] / r['next'] for r in movable):.1f}."
     )
+    top = by_channel[0]
+    if top["channel"] in fixed:
+        line = (
+            f"- {top['label']} shows the best return, {eur(top['average'], 2)} per euro, and "
+            "it is the figure to trust least. "
+        )
+        if result["holdouts"]:
+            h = result["holdouts"][0]
+            line += (
+                f"When it was switched off in {h['market']} for {h['weeks']} weeks, about "
+                f"{pct(h['clicks']['share'])} of its clicks ({pct(h['clicks']['low'])} to "
+                f"{pct(h['clicks']['high'])}) arrived anyway through the organic result "
+                f"(section {BRAND_SECTION})."
+            )
+        else:
+            line += (
+                "Its spend follows demand, so the figure says little about what the campaign "
+                "causes. Only switching it off in one market would."
+            )
+        lines.append(line)
     same = next(r for r in result["payback"] if r["change"] == 0)
     limit = config["payback"]["max_months"]
     verdict = "inside" if same["pays_back"] else "beyond"
     lines.append(
-        f"- The average euro pays back in {same['average_months']:.0f} months. The next euro "
+        f"- Brand search aside, the average euro pays back in {same['average_months']:.0f} "
+        f"months. The next euro "
         f"takes {same['months']:.0f} ({same['months_low']:.0f} to {same['months_high']:.0f}), "
         f"{verdict} the {limit}-month limit. "
         + (
@@ -132,6 +154,108 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
     return lines
 
 
+def _demand_notes(data) -> list[str]:
+    if not data.has_demand:
+        return [
+            "No demand index was available (`non_paid_weekly.csv` is missing), so a busy "
+            "season with more spend and more leads is read as spend working. Treat the "
+            "elasticities of search campaigns with that in mind.",
+            "",
+        ]
+    return [
+        "Demand moves with the calendar, and it moves leads whatever the budget. The fit "
+        "takes it into account through a demand index: organic clicks on the brand name, "
+        "week by week. “Leads follow demand” is how much of a swing in demand shows in leads "
+        "at the same spend (1 means all of it).",
+        "",
+        "Where spend itself follows demand, as in search, more searches bring more spend and "
+        "more leads together, and the elasticity is the least reliable of the table. A "
+        "budget change decided on purpose, and watched as in section 6, is the only way to "
+        "confirm it.",
+        "",
+    ]
+
+
+def _brand_section(result: dict) -> list[str]:
+    plan, config, truth = result["plan"], result["config"], result["truth"]
+    fixed = set(config["plan"]["fixed_channels"])
+    brand = [i for i in plan.items if i.channel in fixed and i.current > 0]
+    out = [f"## {BRAND_SECTION}. Brand search: what the holdout says", ""]
+    if not brand:
+        return []
+    spend = sum(i.current for i in brand)
+    average = sum(i.average_return * i.current for i in brand) / spend
+    out += [
+        f"Brand search returns {eur(average, 2)} per euro on attributed value, more than any "
+        "other channel. That figure cannot be read as the others: people who search for the "
+        "brand already know it, and many would arrive without the ad. The plan does not move "
+        "brand for that reason. How many would arrive anyway is a question for a test.",
+        "",
+    ]
+    if not result["holdouts"]:
+        out += [
+            "There is no such test in this data. The cheapest one is to switch brand search "
+            "off in one market for six to eight weeks and compare organic clicks on the brand "
+            "name, and leads with no paid source, with the other markets.",
+            "",
+        ]
+        return out
+    rows = []
+    for h in result["holdouts"]:
+        for label, cell in (("Clicks", h["clicks"]), ("Leads", h["leads"])):
+            rows.append(
+                [
+                    f"{h['market']}, {h['weeks']} weeks from {h['start']}",
+                    label,
+                    f"{cell['withheld']:,.0f}",
+                    f"{cell['gained']:+,.0f}",
+                    f"{pct(cell['share'])} ({pct(cell['low'])} to {pct(cell['high'])})",
+                ]
+            )
+    h = result["holdouts"][0]
+    kept = 1 - h["clicks"]["share"]
+    kept_high = 1 - h["clicks"]["low"]
+    out += [
+        "The data holds one: the brand campaign was switched off, and the organic result and "
+        "the leads with no paid source can be compared with what the demand index predicts "
+        "for those weeks.",
+        "",
+        *table(
+            [
+                "Holdout",
+                "Measured in",
+                "The campaign would have brought",
+                "Arrived without it, above the usual",
+                "Share that arrived anyway (80 % range)",
+            ],
+            rows,
+        ),
+        f"- **In clicks the answer is clear.** About {pct(h['clicks']['share'])} of the clicks "
+        "the campaign would have bought came through the organic result instead. Read the "
+        f"other way, the campaign adds at most {pct(max(kept_high, 0.0))} of what it is "
+        f"credited with, and {pct(max(kept, 0.0))} on the central estimate. If its leads behave "
+        f"as its clicks did, "
+        f"its return is {eur(average * max(kept, 0.0), 2)} per euro (up to "
+        f"{eur(average * max(kept_high, 0.0), 2)}), against {eur(plan.reference, 2)} for the "
+        "next euro of the rest of the budget.",
+        "- **In leads the test cannot say.** A few dozen brand leads in one market are lost in "
+        "the weekly noise of the leads with no paid source, as the range shows. A longer "
+        "holdout, or a second market, would be needed to read it in leads.",
+        "- **What follows.** There is no case for adding budget to brand search, whatever its "
+        "average return says. Whether to cut it is a second question: the test ran in one "
+        "market, and this data cannot say whether a competitor would take the place of the ad.",
+        "",
+    ]
+    if truth and truth.get("brand"):
+        out += [
+            "Known truth: "
+            f"{pct(1 - truth['brand']['incremental_share'])} of brand leads were built to "
+            "arrive without the campaign.",
+            "",
+        ]
+    return out
+
+
 def _plan_rows(plan) -> list[list[str]]:
     order = {"increase": 0, "decrease": 1, "no evidence": 2, "fixed": 3}
     rows = []
@@ -154,6 +278,72 @@ def _plan_rows(plan) -> list[list[str]]:
     return rows
 
 
+def _planted(result: dict) -> list[str]:
+    """The budget problems built into the data, next to what the planner did with them."""
+    plan, truth = result["plan"], result["truth"]
+    if not truth["split"]:
+        return []
+    right = sum(
+        (row["decision"] == "increase") == row["truly_above"]
+        for row in truth["split"]
+        if row["decision"] in ("increase", "decrease")
+    )
+    judged = sum(row["decision"] in ("increase", "decrease") for row in truth["split"])
+    out = [
+        "Three budget problems were built into the data, with sizes fixed before the planner "
+        "was run on them.",
+        "",
+        "**One split copied to every market.** Every market spends the same share on each "
+        "channel, although a lead does not cost the same everywhere. The campaigns where "
+        "the cost was changed, and what the plan does with them:",
+        "",
+        *table(
+            ["Campaign", "Planted cost of a lead", "Plan", "True next euro against the rest"],
+            [
+                [
+                    f"`{row['key']}`",
+                    signed(row["relative_cost"] - 1, 0),
+                    DECISION[row["decision"]],
+                    "Above" if row["truly_above"] else "Below",
+                ]
+                for row in truth["split"]
+            ],
+        ),
+        f"Of the {judged} the plan moves, {right} go the way the truth says. A cheaper lead "
+        "is not always a better euro: a channel whose leads close worst stays below the rest "
+        "even where it is cheapest.",
+        "",
+    ]
+    h = result["holdouts"][0] if result["holdouts"] else None
+    rows = []
+    if truth.get("brand") and h:
+        rows.append(
+            [
+                "Brand search collects demand",
+                f"{pct(1 - truth['brand']['incremental_share'])} of its leads arrive anyway",
+                f"{pct(h['clicks']['share'])} of its clicks arrived anyway "
+                f"({pct(h['clicks']['low'])} to {pct(h['clicks']['high'])})",
+            ]
+        )
+    flagged = sorted(
+        channel(name) for name, (_, follows) in plan.demand.items() if follows > FOLLOWS_DEMAND
+    )
+    true_followers = sorted(
+        channel(name) for name in plan.demand if name in (truth.get("spend_follows_demand") or [])
+    )
+    if true_followers:
+        rows.append(
+            [
+                "Spend follows demand in search",
+                ", ".join(true_followers),
+                "Flagged: " + (", ".join(flagged) if flagged else "none"),
+            ]
+        )
+    if rows:
+        out += table(["Planted problem", "Truth", "Found"], rows)
+    return out
+
+
 def _truth_section(result: dict) -> list[str]:
     plan, truth, config = result["plan"], result["truth"], result["config"]
     alone, full = truth["curves_only"], truth["full"]
@@ -165,17 +355,29 @@ def _truth_section(result: dict) -> list[str]:
         "the plan.",
         "",
         *table(
-            ["Channel", "Elasticity estimated", "80 % range", "True elasticity"],
+            [
+                "Channel",
+                "Elasticity estimated",
+                "80 % range",
+                "True elasticity",
+                "Leads follow demand, estimated",
+                "True",
+            ],
             [
                 [
                     channel(name),
                     f"{point:.2f}",
                     f"{low:.2f} to {high:.2f}",
                     f"{truth['elasticity'][name]:.2f}",
+                    f"{plan.demand[name][0]:.2f}",
+                    f"{truth['demand_exponent'][name]:.2f}"
+                    if truth["demand_exponent"].get(name) is not None
+                    else "",
                 ]
                 for name, (point, low, high, _) in plan.elasticity.items()
             ],
         ),
+        *_planted(result),
         *table(
             ["Channel", "Channel ratio used", "True channel ratio"],
             [
@@ -184,7 +386,9 @@ def _truth_section(result: dict) -> list[str]:
             ],
         ),
         "The plan is scored twice. First on its curves alone, taking the planner's value of a "
-        "lead as right. Then on everything, with the true value of a lead.",
+        "lead as right. Then on everything, with the true value of a lead, counting for brand "
+        "search only the leads that would be lost without the campaign. In both, brand search "
+        "cannot spend more than the searches cost.",
         "",
         *table(
             ["With the same total spend", "Curves alone", "Curves and lead values"],
@@ -217,7 +421,8 @@ def _truth_section(result: dict) -> list[str]:
                 ],
             ],
         ),
-        f"The next euro of the whole budget truly returns {eur(truth['true_next_euro'], 2)}; "
+        f"Brand search aside, the next euro of the budget truly returns "
+        f"{eur(truth['true_next_euro'], 2)}; "
         "the planner's estimate is "
         f"{eur(next(r for r in result['payback'] if r['change'] == 0)['next_euro'], 2)}.",
         "",
@@ -237,12 +442,18 @@ def _truth_section(result: dict) -> list[str]:
             "give a better ranking. They give the size of the gain, the answer on the total "
             "budget in section 5, and a list of campaigns the data cannot rank."
         )
-    if full["naive_with_brand"] > max(full["naive"], full["realised"]):
+    if truth["shortcut_expects"] > full["naive_with_brand"] and (
+        full["naive_with_brand"] < full["naive"]
+    ):
         notes.append(
-            "- **Funding brand does best of all, in this simulation.** Here brand spend brings "
-            "leads by construction, and brand leads are the most valuable. Whether a real "
-            "brand campaign causes its leads or only collects them is exactly what a table "
-            "of spend and leads cannot show, which is why the plan leaves brand alone."
+            "- **Funding brand looks best and is not.** On the fitted curves, letting the "
+            "shortcut move money into brand search promises "
+            f"{signed(truth['shortcut_expects'], 2)}. In truth it gives "
+            f"{signed(full['naive_with_brand'], 2)}, less than leaving brand out: brand "
+            "search spends what the searches cost, so the extra budget is not spent, and the "
+            "campaigns that gave it up lose their leads. A table of spend and leads cannot "
+            "show that, which is why the plan leaves brand alone and section "
+            f"{BRAND_SECTION} reads the holdout."
         )
     out += [*notes, ""] if notes else []
     versions = result["versions"]
@@ -383,17 +594,32 @@ def render(result: dict) -> str:
         "their own.",
         "",
         *table(
-            ["Channel", "Elasticity", "80 % range", "Campaigns behind it"],
+            [
+                "Channel",
+                "Elasticity",
+                "80 % range",
+                "Campaigns behind it",
+                *(["Leads follow demand", "Spend follows demand"] if data.has_demand else []),
+            ],
             [
                 [
                     channel(name),
                     f"{point:.2f}",
                     f"{low:.2f} to {high:.2f}",
                     str(n) + (" (nothing to borrow from)" if n == 1 else ""),
+                    *(
+                        [
+                            f"{plan.demand[name][0]:.2f}",
+                            "Yes: needs a test" if plan.demand[name][1] > FOLLOWS_DEMAND else "No",
+                        ]
+                        if data.has_demand
+                        else []
+                    ),
                 ]
                 for name, (point, low, high, n) in plan.elasticity.items()
             ],
         ),
+        *_demand_notes(data),
     ]
     example = max(
         (i for i in plan.items if i.planned != i.current),
@@ -487,14 +713,16 @@ def render(result: dict) -> str:
         "## 5. Is the total budget the right size?",
         "",
         "Not a search for the best total, which would mean guessing far outside what has been "
-        "observed. Three sizes are tested, every campaign scaled alike. A contract pays its "
+        "observed. Three sizes are tested, every campaign scaled alike. Brand search is left "
+        "out: its spend follows demand, a larger budget there would not be spent, and its "
+        "return would flatter the answer. A contract pays its "
         f"annual value month by month at a {pct(config['payback']['gross_margin'])} gross "
         f"margin, {data.median_days_to_win:.0f} days after the lead on the median, and is "
         "assumed to renew after twelve months.",
         "",
         *table(
             [
-                "Total budget",
+                "Budget without brand search",
                 "A day",
                 "Average euro pays back in",
                 "Next euro pays back in (80 % range)",
@@ -643,11 +871,14 @@ def render(result: dict) -> str:
         ],
     )
     out += _stress_notes(result["stress"])
+    brand_section = _brand_section(result)
+    out += brand_section
     out += [
-        f"## {section + 1}. What this does not do",
+        f"## {section + (2 if brand_section else 1)}. What this does not do",
         "",
         "- **It does not measure incrementality.** Only an experiment does: a holdout by "
-        "region, or switching brand search off in one market.",
+        "region, or switching brand search off in one market. It reads such a test when the "
+        "data holds one, for brand search only.",
         "- **It does not see effects between channels**, such as Meta or LinkedIn creating "
         "the demand that brand search collects.",
         "- **It does not know sales capacity.** More leads in a market are worth less if "

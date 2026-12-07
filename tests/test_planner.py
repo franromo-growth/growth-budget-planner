@@ -49,6 +49,65 @@ class Curves(unittest.TestCase):
         self.assertGreater(curves.level(empty, 0.6), 0)
 
 
+class Demand(unittest.TestCase):
+    def _weeks(self, rng, with_index: bool):
+        """Six campaigns whose spend follows demand; true elasticity 0.5."""
+        groups = []
+        for a in (0.2, 0.3, 0.5, 0.8, 1.0, 1.5):
+            weeks = []
+            for week in range(150):
+                demand = 1 + 0.3 * math.sin(week / 8)
+                spend = 100 * demand * math.exp(rng.gauss(0, 0.25))
+                leads = stress._poisson(rng, 7 * a * spend**0.5 * demand / 10)
+                weeks.append((spend, leads, demand) if with_index else (spend, leads))
+            groups.append(weeks)
+        return groups
+
+    def test_demand_is_not_read_as_spend_working(self):
+        blind = curves.fit_elasticity(self._weeks(random.Random(3), False))
+        b, g = curves.fit(self._weeks(random.Random(3), True))
+        self.assertGreater(blind, 0.65)
+        self.assertAlmostEqual(b, 0.5, delta=0.1)
+        self.assertAlmostEqual(g, 1.0, delta=0.25)
+
+    def test_without_an_index_the_fit_is_the_old_one(self):
+        groups = [[(s, round(7 * 0.2 * s**0.55 * 50)) for s in range(20, 200, 4)]]
+        self.assertEqual(curves.fit(groups)[1], 0.0)
+        flat = [[(s, y, 1.0) for s, y in groups[0]]]
+        self.assertAlmostEqual(curves.fit(flat)[0], curves.fit(groups)[0], places=6)
+
+    def test_the_holdout_is_found_and_read_in_clicks(self):
+        (found,) = RESULTS["holdouts"]
+        planted = json.loads((DATA_DIR / "ground_truth.json").read_text("utf-8"))[
+            "planted_for_budget"
+        ]["brand_holdout"]
+        self.assertEqual(found["market"], planted["market"])
+        self.assertEqual(found["start"].isoformat(), planted["start"])
+        self.assertEqual(found["weeks"], 8)
+        clicks = found["clicks"]
+        self.assertLessEqual(clicks["low"], planted["share_recovered_as_non_paid"])
+        self.assertGreaterEqual(clicks["high"], planted["share_recovered_as_non_paid"])
+        self.assertLess(clicks["high"] - clicks["low"], 0.8)
+
+    def test_the_holdout_cannot_be_read_in_leads(self):
+        leads = RESULTS["holdouts"][0]["leads"]
+        self.assertGreater(leads["high"] - leads["low"], 1.5)
+
+    def test_runs_without_the_non_paid_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            shutil.copytree(DATA_DIR, data)
+            (data / "non_paid_weekly.csv").unlink()
+            result = run(data, VALUES, QUICK)
+        self.assertFalse(result["data"].has_demand)
+        self.assertEqual(result["holdouts"], [])
+        text = report.render(result)
+        self.assertIn("No demand index was available", text)
+        self.assertIn("There is no such test in this data", text)
+        # Blind to demand, brand search looks as if it scaled without limit.
+        self.assertGreater(result["plan"].elasticity["google_search_brand"][0], 0.95)
+
+
 class ThePlan(unittest.TestCase):
     def test_total_spend_does_not_change(self):
         self.assertAlmostEqual(
@@ -130,10 +189,21 @@ class AgainstTheTruth(unittest.TestCase):
         inside = sum(low <= truth[c] <= high for c, (_, low, high, _) in PLAN.elasticity.items())
         self.assertGreaterEqual(inside, len(truth) - 1)
 
-    def test_brand_search_is_found_to_be_the_most_saturated(self):
-        self.assertEqual(
-            min(PLAN.elasticity, key=lambda c: PLAN.elasticity[c][0]), "google_search_brand"
-        )
+    def test_channels_whose_spend_follows_demand_are_flagged(self):
+        flagged = {c for c, (_, follows) in PLAN.demand.items() if follows > report.FOLLOWS_DEMAND}
+        self.assertEqual(flagged, set(RESULTS["truth"]["spend_follows_demand"]))
+
+    def test_the_planted_split_is_moved_the_right_way(self):
+        split = RESULTS["truth"]["split"]
+        moved = [row for row in split if row["decision"] in ("increase", "decrease")]
+        self.assertGreaterEqual(len(moved), 5)
+        for row in moved:
+            self.assertEqual(row["decision"] == "increase", row["truly_above"], row["key"])
+
+    def test_funding_brand_looks_good_and_is_not(self):
+        truth = RESULTS["truth"]
+        self.assertGreater(truth["shortcut_expects"], 2 * truth["full"]["naive_with_brand"])
+        self.assertLess(truth["full"]["naive_with_brand"], truth["full"]["naive"])
 
     def test_the_plan_really_gains(self):
         truth = RESULTS["truth"]
@@ -144,7 +214,7 @@ class AgainstTheTruth(unittest.TestCase):
 
     def test_true_lead_values_follow_the_generator(self):
         truth = json.loads((DATA_DIR / "ground_truth.json").read_text("utf-8"))
-        worth = evaluate.true_lead_values(truth, PLAN.items)
+        worth = evaluate.true_lead_values(truth, PLAN.items, incremental=False)
         by_key = {i.key: i for i in PLAN.items}
         self.assertGreater(worth(by_key["de_google_search_brand"]), worth(by_key["de_meta"]))
         campaigns = RESULTS["data"].campaigns
@@ -152,8 +222,13 @@ class AgainstTheTruth(unittest.TestCase):
             worth(i) * len(campaigns[i.key].weeks) * campaigns[i.key].leads_per_week
             for i in PLAN.items
         )
-        # 171 won deals worth 1,272,000 € in the data; the parameters should say about the same.
+        # The won deals in the data should be worth about what the parameters say.
         self.assertAlmostEqual(value / truth["realised"]["won_acv_eur"], 1, delta=0.2)
+        # Counting only the leads brand search adds, a brand lead is worth far less.
+        added = evaluate.true_lead_values(truth, PLAN.items)
+        brand = by_key["de_google_search_brand"]
+        self.assertAlmostEqual(added(brand) / worth(brand), 0.15, places=6)
+        self.assertEqual(added(by_key["de_meta"]), worth(by_key["de_meta"]))
 
     def test_other_random_versions_of_the_data(self):
         versions = RESULTS["versions"]

@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import contract, evaluate, outlook, report, stress
+from . import contract, demand, evaluate, outlook, report, stress
 from .data import DATA_DIR, ROOT, VALUES, load, load_config
 from .plan import decide, items_from
 
@@ -37,23 +37,63 @@ def _score(plan, leads, next_euro, worth, config: dict) -> dict:
 def _against_truth(plan, truth: dict, config: dict) -> dict:
     """Score a plan twice: on its curves alone, and on curves and lead values."""
     curves = {k: (v["a"], v["b"]) for k, v in truth["response_curves"]["campaigns"].items()}
-    leads, next_euro = evaluate.power_truth(curves)
+    capped = frozenset(
+        k for k, v in truth["response_curves"]["campaigns"].items() if v.get("spend_set_by_demand")
+    )
+    leads, next_euro = evaluate.power_truth(curves, capped)
+
+    def fitted(item, spend):
+        return item.curve.leads_per_day(spend)
+
+    shortcut_expects = (
+        evaluate.naive_gain(plan, fitted, config, False, evaluate.planner_value) / plan.value_now
+    )
     worth = evaluate.true_lead_values(truth, plan.items)
-    by_channel, ratio = {}, {}
+    attributed = evaluate.true_lead_values(truth, plan.items, incremental=False)
+    by_channel, ratio, follows_demand = {}, {}, {}
     for item in plan.items:
         by_channel.setdefault(item.channel, set()).add(curves[item.key][1])
+        true_curve = truth["response_curves"]["campaigns"][item.key]
+        follows_demand[item.channel] = true_curve.get("demand_exponent")
         cell = ratio.setdefault(item.channel, [0.0, 0.0])
         volume = item.curve.leads_per_day(item.current)
-        cell[0] += worth(item) * volume
+        cell[0] += attributed(item) * volume
         cell[1] += item.value * volume
+    # The split that was copied to every market: is each planted campaign moved the right way?
+    planted = truth.get("planted_for_budget", {})
+    movable = [i for i in plan.items if not i.fixed]
+    reference = sum(worth(i) * next_euro(i, i.current) * i.current for i in movable) / sum(
+        i.current for i in movable
+    )
+    held = set(config["plan"]["fixed_channels"])
+    scalable = [i for i in plan.items if i.channel not in held]
+    split = []
+    for row in planted.get("cost_per_lead_by_channel_and_market", []):
+        for i in plan.items:
+            if (i.channel, i.market) == (row["channel"], row["market"]):
+                split.append(
+                    dict(
+                        key=i.key,
+                        relative_cost=row["relative_cost_per_lead"],
+                        decision=i.decision,
+                        truly_above=worth(i) * next_euro(i, i.current) > reference,
+                    )
+                )
     return dict(
+        shortcut_expects=shortcut_expects,
+        split=split,
+        demand_exponent=follows_demand,
+        brand=planted.get("brand_search"),
+        spend_follows_demand=planted.get("seasonal_demand", {}).get("spend_follows_demand"),
+        holdout=planted.get("brand_holdout"),
         elasticity={c: sorted(b)[0] for c, b in by_channel.items()},
         ratio={c: true / profile for c, (true, profile) in ratio.items()},
         predicted=plan.gain / plan.value_now,
         curves_only=_score(plan, leads, next_euro, evaluate.planner_value, config),
         full=_score(plan, leads, next_euro, worth, config),
-        true_next_euro=sum(worth(i) * next_euro(i, i.current) * i.current for i in plan.items)
-        / plan.budget,
+        # Over the same campaigns as the payback section: everything but brand search.
+        true_next_euro=sum(worth(i) * next_euro(i, i.current) * i.current for i in scalable)
+        / sum(i.current for i in scalable),
     )
 
 
@@ -100,6 +140,7 @@ def run(data_dir: Path, values_path: Path, config: dict, versions: bool = False)
         data=data,
         plan=plan,
         by_platform=by_platform,
+        holdouts=demand.holdouts(data, config),
         payback=outlook.payback(plan, data.median_days_to_win, config),
         watch=outlook.watch(plan, config),
         truth=truth,

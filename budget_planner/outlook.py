@@ -10,7 +10,9 @@ from .plan import Plan, quantile
 def payback(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
     """Months for the next euro to come back, at three sizes of the whole budget.
 
-    Every campaign is scaled alike. The next euro of the whole budget returns
+    Every campaign is scaled alike, except the channels the plan holds fixed
+    because their spend follows demand (brand search): a larger budget there
+    is not spent, so they are left out. The next euro of the budget returns
     the spend-weighted mean of the campaigns' next-euro returns. A contract
     pays its annual value month by month, at the gross margin, after the time
     a lead takes to close. Beyond twelve months it is assumed to renew.
@@ -21,27 +23,27 @@ def payback(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
     def months(value_per_euro: float) -> float:
         return wait + 12 / (value_per_euro * settings["gross_margin"])
 
+    held = set(config["plan"]["fixed_channels"])
+    items = [i for i in plan.items if i.channel not in held]
     out = []
     for change in settings["scenarios"]:
-        spend = {i.key: i.current * (1 + change) for i in plan.items}
+        spend = {i.key: i.current * (1 + change) for i in items}
         budget = sum(spend.values())
-        outside = sum(s for i in plan.items if not i.low <= (s := spend[i.key]) <= i.high)
+        outside = sum(s for i in items if not i.low <= (s := spend[i.key]) <= i.high)
 
         def marginal(curve_of, spend=spend, budget=budget) -> float:
             total = 0.0
-            for i in plan.items:
+            for i in items:
                 curve, value = curve_of(i)
                 total += value * curve.next_euro(spend[i.key]) * spend[i.key]
             return total / budget
 
         def value(curve_of, spend=spend) -> float:
-            return sum(
-                v * c.leads_per_day(spend[i.key]) for i in plan.items for c, v in [curve_of(i)]
-            )
+            return sum(v * c.leads_per_day(spend[i.key]) for i in items for c, v in [curve_of(i)])
 
         point = marginal(lambda i: (i.curve, i.value_used))
         draws = []
-        for d in range(len(plan.items[0].draws)):
+        for d in range(len(items[0].draws)):
             draws.append(
                 marginal(lambda i, d=d: (Curve(i.draws[d][0], i.draws[d][1]), i.draws[d][2]))
             )

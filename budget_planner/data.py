@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from . import TIER_OF_BAND
+from . import TIER_OF_BAND, demand
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "synthetic"
@@ -36,6 +36,8 @@ class Week:
     spend: float  # mean euros a day
     leads: int  # leads in the CRM created that week
     platform_leads: int  # leads the platform tag reported that week
+    clicks: int = 0
+    demand: float = 1.0  # demand index of the week; 1 when there is none
 
 
 @dataclass
@@ -65,6 +67,8 @@ class Dataset:
     as_of: date
     campaigns: dict[str, Campaign]
     median_days_to_win: float
+    has_demand: bool = False  # a demand index was built from non_paid_weekly.csv
+    non_paid: dict = field(default_factory=dict)  # (market, week) -> (brand clicks, leads)
 
 
 def _percentile(sorted_values: list[float], q: float) -> float:
@@ -119,9 +123,10 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
     for r in _read(data_dir / "daily_performance.csv"):
         day = date.fromisoformat(r["date"])
         last_day = max(last_day, day)
-        cell = spend.setdefault((r["campaign_id"], week_of(day)), [0.0, 0])
+        cell = spend.setdefault((r["campaign_id"], week_of(day)), [0.0, 0, 0])
         cell[0] += float(r["cost_eur"])
         cell[1] += 1
+        cell[2] += int(r["clicks"])
     reported: dict[tuple, int] = {}
     for r in _read(data_dir / "platform_conversions.csv"):
         if r["conversion_action"] == "lead":
@@ -163,7 +168,7 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
                 campaign.wins += won
 
     recent = config["data"]["current_spend_weeks"]
-    for (campaign_id, start), (euros, days) in sorted(spend.items()):
+    for (campaign_id, start), (euros, days, clicks) in sorted(spend.items()):
         if days == 7:  # whole weeks only
             campaigns[campaign_id].weeks.append(
                 Week(
@@ -171,6 +176,7 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
                     euros / 7,
                     leads_in_week.get((campaign_id, start), 0),
                     reported.get((campaign_id, start), 0),
+                    clicks,
                 )
             )
     for campaign in campaigns.values():
@@ -187,4 +193,17 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
             campaign.value_per_lead = value_sum / n
             campaign.value_spread = spread_sum / value_sum
     days_to_win.sort()
-    return Dataset(last_day, campaigns, days_to_win[len(days_to_win) // 2] if days_to_win else 0.0)
+    data = Dataset(last_day, campaigns, days_to_win[len(days_to_win) // 2] if days_to_win else 0.0)
+    non_paid_file = data_dir / "non_paid_weekly.csv"
+    if non_paid_file.exists():
+        for r in _read(non_paid_file):
+            data.non_paid[(r["market"], date.fromisoformat(r["week_start"]))] = (
+                int(r["organic_brand_clicks"]),
+                int(r["non_paid_leads"]),
+            )
+        index = demand.index(data, config)
+        for campaign in campaigns.values():
+            for week in campaign.weeks:
+                week.demand = index.get(week.start, 1.0)
+        data.has_demand = bool(index)
+    return data

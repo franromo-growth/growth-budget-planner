@@ -14,12 +14,15 @@ def planner_value(item: Item) -> float:
     return item.value_used
 
 
-def true_lead_values(truth: dict, items: list[Item]):
+def true_lead_values(truth: dict, items: list[Item], incremental: bool = True):
     """What a lead of each campaign is truly worth, from the generator's parameters.
 
     Probability of winning by channel, market, company size and email type,
     times the contract value, averaged over the mix of leads the channel brings.
+    With `incremental`, times the share of the campaign's leads that would be
+    lost without it (below 1 for brand search, when the data says so).
     """
+    campaigns = truth.get("response_curves", {}).get("campaigns", {})
     p = truth["parameters"]
     base, tiers = p["base_stage_rates"], p["tiers"]
     values = {}
@@ -38,7 +41,8 @@ def true_lead_values(truth: dict, items: list[Item]):
                         rate *= tier["won_modifier"]
                     win *= min(rate, 0.95)
                 total += email_share * tier["lead_share"] * win * tier["acv_eur"]
-        values[item.key] = total
+        share = campaigns.get(item.key, {}).get("incremental_share", 1.0) if incremental else 1.0
+        values[item.key] = total * share
     return lambda item: values[item.key]
 
 
@@ -133,15 +137,23 @@ def moves_in_the_right_direction(
     return right, len(moved)
 
 
-def power_truth(curves: dict):
-    """`curves` maps campaign -> (a, b). Returns the two functions the scorers take."""
+def power_truth(curves: dict, capped: frozenset = frozenset()):
+    """`curves` maps campaign -> (a, b). Returns the two functions the scorers take.
+
+    Campaigns in `capped` spend what demand costs and no more: budget above
+    their current spend is not spent and brings nothing.
+    """
 
     def leads(item: Item, spend: float) -> float:
         a, b = curves[item.key]
+        if item.key in capped:
+            spend = min(spend, item.current)
         return a * spend**b if spend > 0 else 0.0
 
     def next_euro(item: Item, spend: float) -> float:
         a, b = curves[item.key]
+        if item.key in capped and spend >= item.current:
+            return 0.0
         return a * b * spend ** (b - 1) if spend > 0 else 0.0
 
     return leads, next_euro

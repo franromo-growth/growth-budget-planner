@@ -85,9 +85,9 @@ def returns_chart(rows: list[dict], title: str) -> str:
 def curve_chart(item: Item, title: str) -> str:
     """One campaign: its weeks, its fitted curve with a band, and the planned move."""
     width, height, left, right, top, bottom = 720, 320, 56, 20, 52, 44
-    spends = [s for s, _ in item.weeks]
+    spends = [w[0] for w in item.weeks]
     x_high = max(spends) * 1.08
-    y_high = max(max(y for _, y in item.weeks), 7 * item.curve.leads_per_day(x_high)) * 1.1
+    y_high = max(max(w[1] for w in item.weeks), 7 * item.curve.leads_per_day(x_high)) * 1.1
 
     def x(spend: float) -> float:
         return left + (width - left - right) * spend / x_high
@@ -114,7 +114,7 @@ def curve_chart(item: Item, title: str) -> str:
         upper.append((spend, values[len(values) * 9 // 10]))
     band = " ".join(f"{x(s):.1f},{y(v):.1f}" for s, v in upper + lower[::-1])
     body.append(f'<polygon points="{band}" fill="{BLUE}" fill-opacity="0.12"/>')
-    for spend, leads in item.weeks:
+    for spend, leads, *_ in item.weeks:
         body.append(
             f'<circle cx="{x(spend):.1f}" cy="{y(leads):.1f}" r="2.5" fill="{GREY}" '
             f'fill-opacity="0.7"/>'

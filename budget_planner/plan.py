@@ -14,7 +14,8 @@ import math
 import random
 from dataclasses import dataclass, field
 
-from .curves import Curve, Weeks, fit_elasticity, level, resample
+from . import demand as demand_index
+from .curves import Curve, Weeks, fit, level, resample
 
 
 @dataclass
@@ -57,6 +58,8 @@ class Plan:
     gain_high: float
     gain_probability: float
     value_now: float
+    # channel -> (how much leads follow demand at a given spend, how much spend follows it)
+    demand: dict = field(default_factory=dict)
 
 
 def quantile(values: list[float], q: float) -> float:
@@ -92,12 +95,17 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         for count, predicted in steps:
             used *= (count + prior) / (predicted + prior)
         ratio[channel] = dict(used=used, steps=steps)
-    elasticity_point = {}
+    elasticity_point, demand_point = {}, {}
     for channel, members in channels.items():
-        b = fit_elasticity([m.weeks for m in members])
+        b, g = fit([m.weeks for m in members])
         elasticity_point[channel] = b
+        total = sum(m.current for m in members) or 1.0
+        demand_point[channel] = (
+            g,
+            sum(demand_index.follows(m.weeks) * m.current for m in members) / total,
+        )
         for m in members:
-            m.curve = Curve(level(m.weeks, b), b)
+            m.curve = Curve(level(m.weeks, b, g), b)
             m.value_used = m.value * ratio[channel]["used"]
             if m.current > 0:
                 m.average_return = _value_per_day(m.curve, m.value_used, m.current) / m.current
@@ -117,14 +125,14 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         market_factor = {m: math.exp(rng.gauss(0.0, spread[m])) for m in markets}
         for channel, members in channels.items():
             redrawn = resample([m.weeks for m in members], rng)
-            b = fit_elasticity(redrawn)
+            b, g = fit(redrawn, (elasticity_point[channel], demand_point[channel][0]))
             b_draws[channel].append(b)
             channel_ratio = 1.0
             for count, predicted in seen.get(channel, []):
                 channel_ratio *= rng.gammavariate(count + prior, 1.0) / (predicted + prior)
             for m, weeks in zip(members, redrawn, strict=True):
                 value = m.value * channel_ratio * market_factor[m.market]
-                m.draws.append((level(weeks, b), b, value))
+                m.draws.append((level(weeks, b, g), b, value))
     elasticity = {
         channel: (
             elasticity_point[channel],
@@ -214,6 +222,7 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         gain_high=quantile(gains, 0.9),
         gain_probability=sum(g > 0 for g in gains) / draws,
         value_now=value_now,
+        demand=demand_point,
     )
 
 
@@ -233,7 +242,7 @@ def items_from(data, config: dict, leads: str = "crm") -> tuple[list[Item], dict
             )
         # A week with no spend says nothing about how leads respond to spend.
         weeks = [
-            (w.spend, w.leads if leads == "crm" else w.platform_leads)
+            (w.spend, w.leads if leads == "crm" else w.platform_leads, w.demand)
             for w in c.weeks
             if w.spend > 0
         ]
