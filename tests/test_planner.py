@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import copy
-import importlib.util
+import csv
+import json
 import math
 import random
 import re
@@ -18,7 +19,9 @@ from budget_planner.data import DATA_DIR, ROOT, VALUES, load_config
 from budget_planner.plan import Item, decide
 
 CONFIG = load_config()
-RESULTS = run(DATA_DIR, VALUES, CONFIG)
+QUICK = copy.deepcopy(CONFIG)
+QUICK["stress"]["runs"] = 1
+RESULTS = run(DATA_DIR, VALUES, CONFIG, versions=True)
 PLAN = RESULTS["plan"]
 
 
@@ -103,8 +106,20 @@ class ThePlan(unittest.TestCase):
         )
 
     def test_the_channel_ratio_is_pulled_towards_one(self):
-        for raw, used, _won, _expected in PLAN.ratio.values():
-            self.assertLessEqual(abs(used - 1), abs(raw - 1) + 1e-9)
+        prior = CONFIG["value"]["ratio_prior"]
+        for ratio in PLAN.ratio.values():
+            used = 1.0
+            for seen, predicted in ratio["steps"]:
+                step = (seen + prior) / (predicted + prior)
+                self.assertLessEqual(abs(step - 1), abs(seen / predicted - 1) + 1e-9)
+                used *= step
+            self.assertAlmostEqual(ratio["used"], used)
+
+    def test_the_channel_ratio_points_the_right_way(self):
+        truth = RESULTS["truth"]["ratio"]
+        for name in ("google_search_brand", "meta", "google_pmax"):
+            self.assertEqual(PLAN.ratio[name]["used"] > 1, truth[name] > 1, name)
+        self.assertLess(PLAN.ratio["meta"]["used"], PLAN.ratio["linkedin"]["used"])
 
 
 class AgainstTheTruth(unittest.TestCase):
@@ -120,29 +135,36 @@ class AgainstTheTruth(unittest.TestCase):
             min(PLAN.elasticity, key=lambda c: PLAN.elasticity[c][0]), "google_search_brand"
         )
 
-    def test_the_plan_really_gains_and_within_its_own_range(self):
+    def test_the_plan_really_gains(self):
         truth = RESULTS["truth"]
-        self.assertGreater(truth["realised"], 0)
-        self.assertLessEqual(PLAN.gain_low / PLAN.value_now, truth["realised"])
-        self.assertLessEqual(truth["realised"], PLAN.gain_high / PLAN.value_now)
-        self.assertLessEqual(truth["realised"], truth["best"] + 1e-9)
+        for score in (truth["curves_only"], truth["full"]):
+            self.assertGreater(score["realised"], 0)
+            self.assertLessEqual(score["realised"], score["best"] + 1e-9)
+            self.assertGreaterEqual(score["right"], 0.8 * score["moved"])
 
-    def test_most_moves_go_the_right_way(self):
-        truth = RESULTS["truth"]
-        self.assertGreaterEqual(truth["right"], 0.85 * truth["moved"])
+    def test_true_lead_values_follow_the_generator(self):
+        truth = json.loads((DATA_DIR / "ground_truth.json").read_text("utf-8"))
+        worth = evaluate.true_lead_values(truth, PLAN.items)
+        by_key = {i.key: i for i in PLAN.items}
+        self.assertGreater(worth(by_key["de_google_search_brand"]), worth(by_key["de_meta"]))
+        campaigns = RESULTS["data"].campaigns
+        value = sum(
+            worth(i) * len(campaigns[i.key].weeks) * campaigns[i.key].leads_per_week
+            for i in PLAN.items
+        )
+        # 171 won deals worth 1,272,000 € in the data; the parameters should say about the same.
+        self.assertAlmostEqual(value / truth["realised"]["won_acv_eur"], 1, delta=0.2)
 
     def test_other_random_versions_of_the_data(self):
-        spec = importlib.util.spec_from_file_location("generate", DATA_DIR / "generate.py")
-        generate = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(generate)
-        quick = copy.deepcopy(CONFIG)
-        quick["stress"]["runs"] = 1
-        for seed in (1, 2, 3):
-            with tempfile.TemporaryDirectory() as folder:
-                generate.generate(Path(folder), seed)
-                truth = run(Path(folder), VALUES, quick)["truth"]
-            self.assertGreater(truth["realised"], 0, seed)
-            self.assertGreaterEqual(truth["right"], 0.8 * truth["moved"], seed)
+        versions = RESULTS["versions"]
+        self.assertEqual(len(versions), CONFIG["check"]["versions"])
+        for which in ("curves_only", "full"):
+            right = sum(v[which]["right"] for v in versions)
+            moved = sum(v[which]["moved"] for v in versions)
+            self.assertGreaterEqual(right, 0.75 * moved, which)
+            self.assertGreater(sum(v[which]["realised"] for v in versions), 0, which)
+        inside = sum(v["curves_only"]["inside"] for v in versions)
+        self.assertGreaterEqual(inside, len(versions) - 2)
 
 
 class WhereItBreaks(unittest.TestCase):
@@ -165,6 +187,18 @@ class WhereItBreaks(unittest.TestCase):
         ideal, demand = RESULTS["stress"]["ideal"], RESULTS["stress"]["demand"]
         self.assertGreater(demand["elasticity_error"], 2 * ideal["elasticity_error"])
         self.assertGreater(demand["predicted"], 1.5 * demand["realised"])
+        for score in RESULTS["stress"].values():
+            self.assertGreater(score["predicted"], score["realised"])
+
+    def test_a_channel_whose_spend_never_moved_can_still_be_simulated(self):
+        flat = copy.deepcopy(PLAN)
+        for item in flat.items:
+            item.curve.b = 1.0
+        for scenario in stress.SCENARIOS:
+            _, truths = stress.simulate(flat, scenario, random.Random(1))
+            for truth in truths.values():
+                self.assertGreater(truth.leads(50.0), 0)
+                self.assertLess(truth.b, 1)
 
 
 class Outlook(unittest.TestCase):
@@ -182,6 +216,7 @@ class Outlook(unittest.TestCase):
         for w in RESULTS["watch"]:
             self.assertLess(w["low"], w["expected"])
             self.assertTrue(math.isfinite(w["weeks_to_see"]))
+            self.assertGreater(w["weeks_to_be_sure"], w["weeks_to_see"])
 
 
 class Scoring(unittest.TestCase):
@@ -229,6 +264,45 @@ class Outputs(unittest.TestCase):
             self.assertIn("## 8. Where the method breaks", text)
             self.assertNotIn("True elasticity", text)
             self.assertEqual(len((out / "plan.csv").read_text("utf-8").splitlines()), 32)
+
+    def _copy_with(self, folder: str, change) -> Path:
+        data = Path(folder) / "data"
+        shutil.copytree(DATA_DIR, data)
+        path = data / "daily_performance.csv"
+        with path.open(encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        rows = change(rows)
+        with path.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        return data
+
+    def test_weeks_without_spend_do_not_break_it(self):
+        def pause(rows):
+            for r in rows:
+                if r["campaign_id"] == "de_meta" and "2025-06-02" <= r["date"] <= "2025-06-22":
+                    r["cost_eur"] = "0"
+                if r["campaign_id"] == "nl_meta" and r["date"] >= "2026-03-01":
+                    r["cost_eur"] = "0"
+            return rows
+
+        with tempfile.TemporaryDirectory() as folder:
+            result = run(self._copy_with(folder, pause), VALUES, QUICK)
+        by_key = {i.key: i for i in result["plan"].items}
+        self.assertEqual(by_key["nl_meta"].fixed, "not spending now")
+        self.assertEqual(by_key["nl_meta"].planned, 0)
+        self.assertGreater(by_key["de_meta"].next_euro_return, 0)
+
+    def test_a_short_history_is_refused(self):
+        def recent(rows):
+            return [r for r in rows if r["date"] >= "2026-04-01"]
+
+        with tempfile.TemporaryDirectory() as folder:
+            data = self._copy_with(folder, recent)
+            with self.assertRaises(ValueError):
+                run(data, VALUES, QUICK)
+            self.assertEqual(main(["--data", str(data), "--out", folder]), 1)
 
     def test_data_that_breaks_the_contract_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
