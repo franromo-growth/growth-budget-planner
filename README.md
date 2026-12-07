@@ -206,7 +206,7 @@ the method, what each one costs and what was left out. The short version:
 | `data/synthetic/` | Tallybrook's data and its generator |
 | `data/inputs/values.csv` | Lead values from `crm-to-bidding` |
 | `reports/` | The committed report, plan and charts |
-| `tests/` | 101 tests, including the checks against the truth |
+| `tests/` | 106 tests, including the checks against the truth |
 
 ## Licence
 
