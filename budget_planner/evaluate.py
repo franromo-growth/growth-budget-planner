@@ -9,18 +9,51 @@ from __future__ import annotations
 from .plan import Item, Plan
 
 
-def realised_gain(plan: Plan, true_leads) -> float:
+def planner_value(item: Item) -> float:
+    """The value of a lead as the planner sees it. Scores the curves alone."""
+    return item.value_used
+
+
+def true_lead_values(truth: dict, items: list[Item]):
+    """What a lead of each campaign is truly worth, from the generator's parameters.
+
+    Probability of winning by channel, market, company size and email type,
+    times the contract value, averaged over the mix of leads the channel brings.
+    """
+    p = truth["parameters"]
+    base, tiers = p["base_stage_rates"], p["tiers"]
+    values = {}
+    for item in items:
+        channel = p["channel_funnel_modifiers"][item.channel]
+        free = p["free_email_share_by_channel"][item.channel]
+        total = 0.0
+        for email, email_share in (("free", free), ("business", 1 - free)):
+            for tier in tiers.values():
+                win = 1.0
+                for stage in ("mql", "demo", "opportunity", "won"):
+                    rate = base[stage] * channel[stage] * p["email_funnel_modifiers"][email][stage]
+                    if stage == "demo":
+                        rate *= p["market_demo_modifiers"][item.market]
+                    if stage == "won":
+                        rate *= tier["won_modifier"]
+                    win *= min(rate, 0.95)
+                total += email_share * tier["lead_share"] * win * tier["acv_eur"]
+        values[item.key] = total
+    return lambda item: values[item.key]
+
+
+def realised_gain(plan: Plan, true_leads, worth=planner_value) -> float:
     """Value a day the plan really adds. `true_leads(item, spend)` is leads a day."""
-    return sum(
-        i.value_used * (true_leads(i, i.planned) - true_leads(i, i.current)) for i in plan.items
-    )
+    return sum(worth(i) * (true_leads(i, i.planned) - true_leads(i, i.current)) for i in plan.items)
 
 
-def true_value(plan: Plan, true_leads) -> float:
-    return sum(i.value_used * true_leads(i, i.current) for i in plan.items)
+def true_value(plan: Plan, true_leads, worth=planner_value) -> float:
+    return sum(worth(i) * true_leads(i, i.current) for i in plan.items)
 
 
-def best_within_bounds(plan: Plan, true_leads, true_next_euro, config: dict) -> float:
+def best_within_bounds(
+    plan: Plan, true_leads, true_next_euro, config: dict, worth=planner_value
+) -> float:
     """Gain of the best plan allowed the same step, bounds and fixed campaigns.
 
     Moves a small amount at a time from the campaign whose last euro is worth
@@ -41,20 +74,22 @@ def best_within_bounds(plan: Plan, true_leads, true_next_euro, config: dict) -> 
         takers = [i for i in plan.items if spend[i.key] + unit <= ceiling[i.key]]
         if not givers or not takers:
             break
-        giver = min(givers, key=lambda i: i.value_used * true_next_euro(i, spend[i.key]))
-        taker = max(takers, key=lambda i: i.value_used * true_next_euro(i, spend[i.key]))
-        if giver.value_used * true_next_euro(giver, spend[giver.key]) >= (
-            taker.value_used * true_next_euro(taker, spend[taker.key])
+        giver = min(givers, key=lambda i: worth(i) * true_next_euro(i, spend[i.key]))
+        taker = max(takers, key=lambda i: worth(i) * true_next_euro(i, spend[i.key]))
+        if worth(giver) * true_next_euro(giver, spend[giver.key]) >= (
+            worth(taker) * true_next_euro(taker, spend[taker.key])
         ):
             break
         spend[giver.key] -= unit
         spend[taker.key] += unit
     return sum(
-        i.value_used * (true_leads(i, spend[i.key]) - true_leads(i, i.current)) for i in plan.items
+        worth(i) * (true_leads(i, spend[i.key]) - true_leads(i, i.current)) for i in plan.items
     )
 
 
-def naive_gain(plan: Plan, true_leads, config: dict, hold_fixed: bool = True) -> float:
+def naive_gain(
+    plan: Plan, true_leads, config: dict, hold_fixed: bool = True, worth=planner_value
+) -> float:
     """The common shortcut: take from the worst average return, give to the best.
 
     Same step and same bounds as the plan. With `hold_fixed` false, the
@@ -75,22 +110,24 @@ def naive_gain(plan: Plan, true_leads, config: dict, hold_fixed: bool = True) ->
     gain = 0.0
     for i in losers:
         new = i.current - moved * release[i.key] / sum(release.values())
-        gain += i.value_used * (true_leads(i, new) - true_leads(i, i.current))
+        gain += worth(i) * (true_leads(i, new) - true_leads(i, i.current))
     for i in winners:
         new = i.current + moved * room[i.key] / sum(room.values())
-        gain += i.value_used * (true_leads(i, new) - true_leads(i, i.current))
+        gain += worth(i) * (true_leads(i, new) - true_leads(i, i.current))
     return gain
 
 
-def moves_in_the_right_direction(plan: Plan, true_next_euro) -> tuple[int, int]:
+def moves_in_the_right_direction(
+    plan: Plan, true_next_euro, worth=planner_value
+) -> tuple[int, int]:
     """Of the campaigns the plan moves, how many truly sit on that side of the rest."""
     movable = [i for i in plan.items if not i.fixed]
-    reference = sum(i.value_used * true_next_euro(i, i.current) * i.current for i in movable) / sum(
+    reference = sum(worth(i) * true_next_euro(i, i.current) * i.current for i in movable) / sum(
         i.current for i in movable
     )
     moved = [i for i in plan.items if i.planned != i.current]
     right = sum(
-        (i.value_used * true_next_euro(i, i.current) > reference) == (i.decision == "increase")
+        (worth(i) * true_next_euro(i, i.current) > reference) == (i.decision == "increase")
         for i in moved
     )
     return right, len(moved)
@@ -101,10 +138,10 @@ def power_truth(curves: dict):
 
     def leads(item: Item, spend: float) -> float:
         a, b = curves[item.key]
-        return a * spend**b
+        return a * spend**b if spend > 0 else 0.0
 
     def next_euro(item: Item, spend: float) -> float:
         a, b = curves[item.key]
-        return a * b * spend ** (b - 1)
+        return a * b * spend ** (b - 1) if spend > 0 else 0.0
 
     return leads, next_euro

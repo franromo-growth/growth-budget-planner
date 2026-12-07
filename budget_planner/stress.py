@@ -11,7 +11,8 @@ are simulated again under four sets of rules, three of them unkind:
   markets      small markets saturate sooner than large ones in the same channel
 
 Each simulated company keeps the real campaigns' spend, lead volume and value
-per lead. The true curve is known, so the plan can be scored.
+per lead. The true curve is known, so the plan can be scored. The value of a
+lead is taken as known here: these companies test the curves, not the values.
 """
 
 from __future__ import annotations
@@ -74,11 +75,14 @@ def simulate(template: Plan, scenario: str, rng: random.Random) -> tuple[list[It
     season = [1 + 0.25 * math.sin(2 * math.pi * w / 52 + 1.0) for w in range(WEEKS)]
     items, truths = [], {}
     for source in template.items:
+        if source.current <= 0:
+            continue  # a paused campaign has no budget to plan
         spend0 = source.current
         leads0 = source.curve.leads_per_day(spend0)
         b = source.curve.b
         if scenario == "markets":
-            b = min(0.95, b * market_factor[source.market])
+            b *= market_factor[source.market]
+        b = min(0.95, max(0.05, b))  # a ceiling curve needs an elasticity below 1
         if scenario == "other shape":
             half = b * spend0 / (1 - b)
             truth = Truth("ceiling", 0, b, leads0 * (spend0 + half) / spend0, half)
@@ -87,9 +91,7 @@ def simulate(template: Plan, scenario: str, rng: random.Random) -> tuple[list[It
         weeks, quarter = [], 1.0
         for w in range(WEEKS):
             if w % 13 == 0:
-                quarter = (
-                    rng.uniform(0.85, 1.15) if scenario == "demand" else rng.uniform(0.65, 1.4)
-                )
+                quarter = rng.uniform(0.65, 1.4)
             demand = 1.0
             if scenario == "demand":
                 demand = season[w] * math.exp(rng.gauss(0, 0.10))
@@ -117,7 +119,6 @@ def simulate(template: Plan, scenario: str, rng: random.Random) -> tuple[list[It
 def run(template: Plan, config: dict) -> dict:
     """Score the method on every scenario, averaged over several simulated companies."""
     settings = config["stress"]
-    quiet = dict(config, value=dict(config["value"], ratio_prior_deals=1e9))  # no channel ratio
     out = {}
     for scenario in SCENARIOS:
         rng = random.Random(f"{settings['random_seed']}:{scenario}")
@@ -127,7 +128,7 @@ def run(template: Plan, config: dict) -> dict:
         campaigns = 0
         for _ in range(settings["runs"]):
             items, truths = simulate(template, scenario, rng)
-            plan = decide(items, {}, quiet, rng, settings["draws"])
+            plan = decide(items, {}, config, rng, settings["draws"])
 
             def leads(item, spend, truths=truths):
                 return truths[item.key].leads(spend)
