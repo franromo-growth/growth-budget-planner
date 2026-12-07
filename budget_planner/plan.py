@@ -48,7 +48,7 @@ class Item:
 class Plan:
     items: list[Item]
     elasticity: dict  # channel -> (point, low, high, campaigns)
-    ratio: dict  # channel -> (raw, used, wins, expected wins)
+    ratio: dict  # channel -> dict(used, steps=[(seen, predicted), ...])
     reference: float  # next-euro return of the movable budget as a whole
     budget: float
     moved: float  # euros a day that change campaign
@@ -71,29 +71,37 @@ def _value_per_day(curve: Curve, value: float, spend: float) -> float:
     return value * curve.leads_per_day(spend)
 
 
-def decide(items: list[Item], wins: dict, config: dict, rng: random.Random, draws: int) -> Plan:
-    """`wins` maps channel -> (won deals, deals expected from the lead values)."""
+def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draws: int) -> Plan:
+    """`seen` maps channel -> [(MQLs, MQLs predicted), (deals won, deals predicted)].
+
+    Each pair compares what happened with what the lead values predicted, for
+    one step of the funnel. Their product is how much better or worse the
+    channel's leads are than their profile says.
+    """
     settings = config["plan"]
     channels: dict[str, list[Item]] = {}
     for item in items:
         channels.setdefault(item.channel, []).append(item)
 
     # Point estimates.
-    prior = config["value"]["ratio_prior_deals"]
+    prior = config["value"]["ratio_prior"]
     ratio = {}
     for channel in channels:
-        won, expected = wins.get(channel, (0, 0.0))
-        raw = won / expected if expected else 1.0
-        ratio[channel] = (raw, (won + prior) / (expected + prior), won, expected)
+        steps = seen.get(channel, [])
+        used = 1.0
+        for count, predicted in steps:
+            used *= (count + prior) / (predicted + prior)
+        ratio[channel] = dict(used=used, steps=steps)
     elasticity_point = {}
     for channel, members in channels.items():
         b = fit_elasticity([m.weeks for m in members])
         elasticity_point[channel] = b
         for m in members:
             m.curve = Curve(level(m.weeks, b), b)
-            m.value_used = m.value * ratio[channel][1]
-            m.average_return = _value_per_day(m.curve, m.value_used, m.current) / m.current
-            m.next_euro_return = m.value_used * m.curve.next_euro(m.current)
+            m.value_used = m.value * ratio[channel]["used"]
+            if m.current > 0:
+                m.average_return = _value_per_day(m.curve, m.value_used, m.current) / m.current
+                m.next_euro_return = m.value_used * m.curve.next_euro(m.current)
 
     # Draws: every source of doubt the plan knows about, redrawn together.
     markets = sorted({item.market for item in items})
@@ -111,8 +119,9 @@ def decide(items: list[Item], wins: dict, config: dict, rng: random.Random, draw
             redrawn = resample([m.weeks for m in members], rng)
             b = fit_elasticity(redrawn)
             b_draws[channel].append(b)
-            won, expected = wins.get(channel, (0, 0.0))
-            channel_ratio = rng.gammavariate(won + prior, 1.0) / (expected + prior)
+            channel_ratio = 1.0
+            for count, predicted in seen.get(channel, []):
+                channel_ratio *= rng.gammavariate(count + prior, 1.0) / (predicted + prior)
             for m, weeks in zip(members, redrawn, strict=True):
                 value = m.value * channel_ratio * market_factor[m.market]
                 m.draws.append((level(weeks, b), b, value))
@@ -138,13 +147,13 @@ def decide(items: list[Item], wins: dict, config: dict, rng: random.Random, draw
 
         def draw_return(i: Item, d=d) -> float:
             a, b, value = i.draws[d]
-            return value * a * b * i.current ** (b - 1)
+            return value * Curve(a, b).next_euro(i.current)
 
         ref = reference(draw_return)
         for i in items:
             above[i.key] += draw_return(i) > ref
     for i in items:
-        returns = [v * a * b * i.current ** (b - 1) for a, b, v in i.draws]
+        returns = [Curve(a, b).next_euro(i.current) * v for a, b, v in i.draws]
         i.next_euro_low, i.next_euro_high = quantile(returns, 0.1), quantile(returns, 0.9)
         i.probability_above = above[i.key] / draws
         if i.fixed:
@@ -211,16 +220,23 @@ def decide(items: list[Item], wins: dict, config: dict, rng: random.Random, draw
 def items_from(data, config: dict, leads: str = "crm") -> tuple[list[Item], dict]:
     """Turn the dataset into plan items. `leads` picks the CRM's count or the platform's."""
     settings = config["plan"]
-    items, wins = [], {}
+    items, seen = [], {}
     for c in data.campaigns.values():
         fixed = ""
         if c.channel in settings["fixed_channels"]:
             fixed = "brand search follows demand; whether to bid is a test, not a budget"
+        elif c.current_spend <= 0:
+            fixed = "not spending now"
         elif c.leads_per_week < settings["min_leads_per_week"]:
             fixed = (
                 f"under {settings['min_leads_per_week']:g} lead a week: too little to fit a curve"
             )
-        weeks = [(w.spend, w.leads if leads == "crm" else w.platform_leads) for w in c.weeks]
+        # A week with no spend says nothing about how leads respond to spend.
+        weeks = [
+            (w.spend, w.leads if leads == "crm" else w.platform_leads)
+            for w in c.weeks
+            if w.spend > 0
+        ]
         items.append(
             Item(
                 c.campaign_id,
@@ -235,6 +251,9 @@ def items_from(data, config: dict, leads: str = "crm") -> tuple[list[Item], dict
                 fixed,
             )
         )
-        won, expected = wins.get(c.channel, (0, 0.0))
-        wins[c.channel] = (won + c.mature_wins, expected + c.mature_expected_wins)
-    return items, wins
+        mql, won = seen.get(c.channel, [(0, 0.0), (0, 0.0)])
+        seen[c.channel] = [
+            (mql[0] + c.mqls, mql[1] + c.expected_mqls),
+            (won[0] + c.wins, won[1] + c.expected_wins_from_mqls),
+        ]
+    return items, seen

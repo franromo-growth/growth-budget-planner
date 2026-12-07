@@ -33,13 +33,13 @@ class Curve:
 
     def next_euro(self, spend: float) -> float:
         """Leads a day that one more euro a day brings, at this spend."""
-        return self.a * self.b * spend ** (self.b - 1)
+        return self.a * self.b * spend ** (self.b - 1) if spend > 0 else 0.0
 
 
 def level(weeks: Weeks, b: float) -> float:
     """The best a for a given b: total leads over total spend ** b."""
     exposure = sum(7 * s**b for s, _ in weeks)
-    return max(sum(y for _, y in weeks), 0.5) / exposure
+    return max(sum(y for _, y in weeks), 0.5) / exposure if exposure else 0.0
 
 
 def fit_elasticity(groups: list[Weeks]) -> float:

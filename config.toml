@@ -4,6 +4,9 @@
 [data]
 # The plan starts from what each campaign spent lately, not eighteen months ago.
 current_spend_weeks = 13
+# Below this many weeks there are too few quarters to redraw, and every range
+# would be falsely narrow. The planner refuses to run.
+min_weeks = 52
 # Leads need this long to show whether they close. Younger ones are left out
 # of the check of each channel against its values.
 mature_days = 90
@@ -15,9 +18,10 @@ bootstrap_draws = 300
 random_seed = 11
 
 [value]
-# How strongly each channel's realised-to-predicted ratio is pulled towards 1,
-# in won deals. With about 30 deals a channel, the raw ratio is mostly noise.
-ratio_prior_deals = 30
+# How strongly each channel's seen-to-predicted ratio is pulled towards 1, in
+# records. It matters for won deals (a few dozen a channel) and hardly at all
+# for MQLs (hundreds).
+ratio_prior = 30
 basis = "acv"            # the values in data/inputs/values.csv are annual contract value
 
 [plan]
@@ -39,8 +43,12 @@ max_months = 18
 scenarios = [-0.20, 0.0, 0.20]
 
 [check]
-# After a move, watch this long before judging it.
+# A first look at the campaigns that moved, this many weeks after the move.
 weeks = 6
+# With true curves at hand, the whole exercise is repeated on this many other
+# random versions of the same company. 0 switches it off.
+versions = 8
+version_draws = 150
 
 [stress]
 # The method is rerun on simulated companies where its assumptions fail.

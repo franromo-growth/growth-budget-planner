@@ -52,9 +52,12 @@ class Campaign:
     leads_per_week: float = 0.0
     value_per_lead: float = 0.0  # before the channel ratio
     value_spread: float = 0.0  # relative width of that value's range
+    # Leads old enough to have closed: what the lead values predicted, and what happened.
     mature_leads: int = 0
-    mature_expected_wins: float = 0.0
-    mature_wins: int = 0
+    mqls: int = 0
+    expected_mqls: float = 0.0
+    wins: int = 0
+    expected_wins_from_mqls: float = 0.0
 
 
 @dataclass
@@ -78,13 +81,26 @@ def load_values(path: Path = VALUES) -> dict:
     its range, and the chance that it becomes a customer.
     """
     out = {}
-    for r in _read(path):
+    rows = _read(path)
+    from_mql = {
+        (r["market"], r["company_size"], r["email_type"]): float(r["win_probability"])
+        for r in rows
+        if r["stage"] == "mql"
+    }
+    for r in rows:
         if r["stage"] != "lead":
             continue
         value = float(r["value_eur"])
         spread = (float(r["range_high_eur"]) - float(r["range_low_eur"])) / (2 * 1.2816 * value)
-        out[(r["market"], r["company_size"], r["email_type"])] = dict(
-            value=value, spread=spread, win_probability=float(r["win_probability"])
+        key = (r["market"], r["company_size"], r["email_type"])
+        win = float(r["win_probability"])
+        out[key] = dict(
+            value=value,
+            spread=spread,
+            win_probability=win,
+            # Chance of becoming an MQL, and of winning once it is one.
+            mql_probability=min(1.0, win / from_mql[key]) if from_mql.get(key) else 1.0,
+            win_from_mql=from_mql.get(key, win),
         )
     return out
 
@@ -112,10 +128,12 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
             key = (r["campaign_id"], week_of(date.fromisoformat(r["date"])))
             reported[key] = reported.get(key, 0) + int(r["conversions"])
 
-    won_at = {}
+    won_at, reached_mql = {}, set()
     for r in _read(data_dir / "funnel_events.csv"):
         if r["stage"] == "won":
             won_at[r["lead_id"]] = datetime.fromisoformat(r["occurred_at"].replace("Z", ""))
+        elif r["stage"] == "mql":
+            reached_mql.add(r["lead_id"])
     leads_in_week: dict[tuple, int] = {}
     sums: dict[str, list] = {}
     days_to_win = []
@@ -138,8 +156,11 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
             days_to_win.append((won_at[r["lead_id"]] - created).days)
         if created.date() <= mature_before:
             campaign.mature_leads += 1
-            campaign.mature_expected_wins += cell["win_probability"]
-            campaign.mature_wins += won
+            campaign.expected_mqls += cell["mql_probability"]
+            if r["lead_id"] in reached_mql or won:
+                campaign.mqls += 1
+                campaign.expected_wins_from_mqls += cell["win_from_mql"]
+                campaign.wins += won
 
     recent = config["data"]["current_spend_weeks"]
     for (campaign_id, start), (euros, days) in sorted(spend.items()):
@@ -155,6 +176,8 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
     for campaign in campaigns.values():
         weeks = campaign.weeks
         ordered = sorted(w.spend for w in weeks)
+        if not weeks:
+            continue
         campaign.current_spend = sum(w.spend for w in weeks[-recent:]) / len(weeks[-recent:])
         campaign.low = _percentile(ordered, config["plan"]["observed_low_percentile"])
         campaign.high = _percentile(ordered, config["plan"]["observed_high_percentile"])
