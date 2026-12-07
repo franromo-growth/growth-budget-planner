@@ -168,8 +168,15 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         returns = [Curve(a, b).next_euro(i.current) * v for a, b, v in i.draws]
         i.next_euro_low, i.next_euro_high = quantile(returns, 0.1), quantile(returns, 0.9)
         i.probability_above = above[i.key] / draws
+        edge = min(
+            abs(i.probability_above - settings["evidence"]),
+            abs(i.probability_above - (1 - settings["evidence"])),
+        )
         if i.fixed:
             i.decision = "fixed"
+        elif edge < settings["borderline"] - 1e-9:
+            # Too close to the threshold: another set of draws could flip it.
+            i.decision = "borderline"
         elif i.probability_above >= settings["evidence"]:
             # The return says raise it. The platform may say the money would not be spent.
             i.decision = "blocked" if i.brake else "increase"

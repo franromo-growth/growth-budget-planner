@@ -14,7 +14,7 @@ mature_days = 90
 [curves]
 # One elasticity per channel, shared by its markets. A channel present in a
 # single market cannot borrow from others and gets its own, wider estimate.
-bootstrap_draws = 300
+bootstrap_draws = 2000
 random_seed = 11
 
 [value]
@@ -29,6 +29,11 @@ min_leads_per_week = 1.0
 # A campaign moves only if the data says, with this probability, that its next
 # euro returns more (or less) than the next euro of the rest.
 evidence = 0.70
+# A campaign this close to the evidence threshold is marked borderline and
+# left alone: the draws cannot place it on one side reliably.
+borderline = 0.04
+# Spend that follows the demand index more closely than this needs a test.
+follows_demand = 0.3
 # One step at a time: platforms relearn after a large budget change.
 step = 0.15
 # Never plan outside the weekly spend the campaign has actually seen.
@@ -56,6 +61,11 @@ max_audience_reached = 0.75
 max_frequency = 3.5
 # Any campaign: below this share of its budget spent, the budget is not what holds it.
 min_budget_use = 0.85
+
+[tests]
+# The designed budget move proposed in the report: its size and its length.
+move = 0.30
+weeks = 8
 
 [payback]
 gross_margin = 0.80

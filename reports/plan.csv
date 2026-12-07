@@ -1,38 +1,38 @@
 campaign_id,channel,market,decision,reason_not_moved,what_holds_it_back,current_daily_spend_eur,planned_daily_spend_eur,average_return,next_euro_return,next_euro_low,next_euro_high,probability_above_rest
-de_google_search_brand,google_search_brand,DE,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,32.83,32.83,3.825,4.338,2.575,5.766,1.000
-de_google_search_generic,google_search_generic,DE,increase,,,179.44,206.36,1.213,0.912,0.637,1.232,0.730
-de_google_pmax,google_pmax,DE,decrease,,,127.56,115.31,1.002,0.672,0.448,0.949,0.273
-de_meta,meta,DE,decrease,,,84.30,76.21,0.686,0.422,0.273,0.597,0.000
-de_linkedin,linkedin,DE,decrease,,,252.97,228.69,0.736,0.554,0.358,0.841,0.107
-de_microsoft_search,microsoft_search,DE,decrease,,,64.09,57.94,1.011,0.520,0.053,0.864,0.143
-de_meta_retargeting,meta_retargeting,DE,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,10.50,10.50,2.515,2.745,1.581,4.047,0.997
-de_linkedin_retargeting,linkedin_retargeting,DE,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,15.91,15.91,1.099,1.325,0.292,2.015,0.733
-fr_google_search_brand,google_search_brand,FR,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,25.31,25.31,4.409,5.001,3.010,6.846,1.000
-fr_google_search_generic,google_search_generic,FR,increase,,,161.78,177.09,1.300,0.977,0.691,1.350,0.860
-fr_google_pmax,google_pmax,FR,increase,,,58.37,67.12,1.318,0.884,0.621,1.259,0.710
-fr_meta,meta,FR,decrease,,,80.24,72.54,0.958,0.589,0.368,0.889,0.167
-fr_linkedin,linkedin,FR,decrease,,,129.46,117.03,0.659,0.496,0.334,0.749,0.033
-fr_meta_retargeting,meta_retargeting,FR,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,9.55,9.55,2.981,3.253,1.948,4.819,0.997
-fr_linkedin_retargeting,linkedin_retargeting,FR,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,12.33,12.33,0.759,0.916,0.156,1.524,0.537
-es_google_search_brand,google_search_brand,ES,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,9.97,9.97,6.112,6.932,4.393,9.152,1.000
-es_google_search_generic,google_search_generic,ES,blocked,,"loses impressions to rank, not to budget",65.33,65.33,1.638,1.231,0.835,1.625,0.957
-es_google_pmax,google_pmax,ES,increase,,,36.27,41.71,1.667,1.118,0.744,1.647,0.853
-es_meta,meta,ES,blocked,,has already reached most of its audience,32.84,32.84,2.007,1.236,0.815,1.799,0.920
-es_linkedin,linkedin,ES,decrease,,,55.02,49.74,0.630,0.474,0.308,0.652,0.020
-es_meta_retargeting,meta_retargeting,ES,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,3.58,3.58,4.027,4.394,2.496,6.805,0.997
-it_google_search_brand,google_search_brand,IT,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,8.96,8.96,4.121,4.674,2.898,6.765,1.000
-it_google_search_generic,google_search_generic,IT,increase,,,81.92,94.21,1.456,1.094,0.783,1.585,0.897
-it_google_pmax,google_pmax,IT,increase,,,26.53,30.51,1.518,1.018,0.700,1.501,0.823
-it_meta,meta,IT,increase,,,35.13,40.40,1.830,1.127,0.748,1.711,0.877
-it_linkedin,linkedin,IT,decrease,,,38.14,38.14,0.574,0.432,0.275,0.639,0.023
-it_meta_retargeting,meta_retargeting,IT,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,3.69,3.69,4.288,4.679,2.658,7.319,0.997
-be_google_search_brand,google_search_brand,BE,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,9.12,9.12,5.955,6.754,4.261,9.179,1.000
-be_google_search_generic,google_search_generic,BE,increase,,,45.71,52.57,1.926,1.447,1.046,2.001,0.997
-be_google_pmax,google_pmax,BE,no evidence,,,23.63,23.63,1.310,0.879,0.601,1.288,0.693
-be_meta,meta,BE,no evidence,,,28.63,28.63,1.063,0.655,0.389,0.974,0.317
-be_linkedin,linkedin,BE,decrease,,,72.41,65.46,0.787,0.592,0.386,0.881,0.180
-nl_google_search_brand,google_search_brand,NL,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,5.42,5.42,4.878,5.532,3.538,7.613,1.000
-nl_google_search_generic,google_search_generic,NL,no evidence,,,41.92,41.92,1.175,0.882,0.614,1.195,0.660
-nl_google_pmax,google_pmax,NL,no evidence,,,20.09,20.09,1.138,0.763,0.523,1.098,0.503
-nl_meta,meta,NL,decrease,,,17.48,15.80,0.930,0.573,0.349,0.852,0.183
-nl_linkedin,linkedin,NL,fixed,under 1 lead a week: too little to fit a curve,,43.61,43.61,0.624,0.470,0.282,0.736,0.063
+de_google_search_brand,google_search_brand,DE,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,32.83,32.83,3.825,4.338,2.589,5.857,1.000
+de_google_search_generic,google_search_generic,DE,increase,,,179.44,206.36,1.213,0.912,0.651,1.230,0.782
+de_google_pmax,google_pmax,DE,borderline,,,127.56,127.56,1.002,0.672,0.451,0.945,0.265
+de_meta,meta,DE,decrease,,,84.30,75.82,0.686,0.422,0.279,0.586,0.003
+de_linkedin,linkedin,DE,decrease,,,252.97,227.52,0.736,0.554,0.358,0.829,0.091
+de_microsoft_search,microsoft_search,DE,decrease,,,64.09,57.64,1.011,0.520,0.054,0.880,0.152
+de_meta_retargeting,meta_retargeting,DE,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,10.50,10.50,2.515,2.745,1.608,4.039,0.998
+de_linkedin_retargeting,linkedin_retargeting,DE,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,15.91,15.91,1.099,1.325,0.286,2.018,0.758
+fr_google_search_brand,google_search_brand,FR,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,25.31,25.31,4.409,5.001,2.902,7.078,1.000
+fr_google_search_generic,google_search_generic,FR,increase,,,161.78,177.09,1.300,0.977,0.690,1.340,0.851
+fr_google_pmax,google_pmax,FR,borderline,,,58.37,58.37,1.318,0.884,0.601,1.252,0.688
+fr_meta,meta,FR,decrease,,,80.24,72.17,0.958,0.589,0.377,0.858,0.144
+fr_linkedin,linkedin,FR,decrease,,,129.46,116.44,0.659,0.496,0.331,0.711,0.032
+fr_meta_retargeting,meta_retargeting,FR,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,9.55,9.55,2.981,3.253,1.851,4.890,0.997
+fr_linkedin_retargeting,linkedin_retargeting,FR,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,12.33,12.33,0.759,0.916,0.158,1.589,0.551
+es_google_search_brand,google_search_brand,ES,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,9.97,9.97,6.112,6.932,4.112,9.363,1.000
+es_google_search_generic,google_search_generic,ES,blocked,,"loses impressions to rank, not to budget",65.33,65.33,1.638,1.231,0.841,1.672,0.963
+es_google_pmax,google_pmax,ES,increase,,,36.27,41.71,1.667,1.118,0.732,1.639,0.866
+es_meta,meta,ES,blocked,,has already reached most of its audience,32.84,32.84,2.007,1.236,0.780,1.796,0.913
+es_linkedin,linkedin,ES,decrease,,,55.02,49.48,0.630,0.474,0.303,0.678,0.031
+es_meta_retargeting,meta_retargeting,ES,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,3.58,3.58,4.027,4.394,2.347,6.804,0.999
+it_google_search_brand,google_search_brand,IT,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,8.96,8.96,4.121,4.674,2.818,6.407,1.000
+it_google_search_generic,google_search_generic,IT,increase,,,81.92,94.21,1.456,1.094,0.764,1.537,0.913
+it_google_pmax,google_pmax,IT,increase,,,26.53,30.51,1.518,1.018,0.676,1.458,0.814
+it_meta,meta,IT,increase,,,35.13,40.40,1.830,1.127,0.720,1.647,0.874
+it_linkedin,linkedin,IT,decrease,,,38.14,38.14,0.574,0.432,0.279,0.614,0.015
+it_meta_retargeting,meta_retargeting,IT,fixed,"retargeting reaches the people the site already has; its size follows traffic, not budget",has already reached most of its audience,3.69,3.69,4.288,4.679,2.626,7.212,1.000
+be_google_search_brand,google_search_brand,BE,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,9.12,9.12,5.955,6.754,4.130,9.169,1.000
+be_google_search_generic,google_search_generic,BE,increase,,,45.71,52.57,1.926,1.447,1.023,1.981,0.994
+be_google_pmax,google_pmax,BE,borderline,,,23.63,23.63,1.310,0.879,0.598,1.213,0.669
+be_meta,meta,BE,borderline,,,28.63,28.63,1.063,0.655,0.406,0.956,0.264
+be_linkedin,linkedin,BE,decrease,,,72.41,65.13,0.787,0.592,0.374,0.872,0.178
+nl_google_search_brand,google_search_brand,NL,fixed,"brand search follows demand; whether to bid is a test, not a budget",already shows for nearly every search it can,5.42,5.42,4.878,5.532,3.306,7.554,1.000
+nl_google_search_generic,google_search_generic,NL,no evidence,,,41.92,41.92,1.175,0.882,0.599,1.214,0.656
+nl_google_pmax,google_pmax,NL,no evidence,,,20.09,20.09,1.138,0.763,0.490,1.113,0.468
+nl_meta,meta,NL,decrease,,,17.48,15.72,0.930,0.573,0.346,0.849,0.163
+nl_linkedin,linkedin,NL,fixed,under 1 lead a week: too little to fit a curve,,43.61,43.61,0.624,0.470,0.280,0.726,0.062

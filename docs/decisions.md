@@ -48,7 +48,7 @@ is well estimated per campaign.
 **Left out.** A full hierarchical model with partial pooling. It is harder
 to explain and, in the standard library, harder to get right. The price of
 the simpler choice is stated: when small markets saturate sooner than large
-ones, 208 of 233 moves go the right way, against 222 of 233 under ideal
+ones, 192 of 215 moves go the right way, against 207 of 215 under ideal
 rules. A channel present in one market (Microsoft Search here) has nothing to
 borrow from and gets a wide range, 0.05 to 0.79.
 
@@ -70,8 +70,8 @@ profile predicts (382 against 546), and that is measured well.
 **What it costs.** The correction goes the right way and stops short. Meta's
 ratio is 0.65 where the truth is 0.50; brand's is 1.20 where the truth is
 1.82. In the committed report every move still goes the right way; on the
-eight other versions, fewer do once the true value of a lead is used (88 of
-106 against 94 of 106). The later steps of the funnel simply do not hold enough
+eight other versions, fewer do once the true value of a lead is used (82 of
+94 against 86 of 94). The later steps of the funnel simply do not hold enough
 deals to say more.
 
 **Left out.** A ratio per campaign, and recent leads: only leads older than
@@ -99,16 +99,25 @@ holdout says about it is decision 14.
 
 **Chosen.** A campaign moves only if the probability that its next euro beats
 the next euro of the movable budget is at least 70 %, or at most 30 %. The
-rest are labelled "no evidence" and stay.
+rest are labelled "no evidence" and stay. A campaign within 4 points of
+either threshold is labelled "borderline" and stays too.
 
 **Why.** Returns are estimates. A plan that moves everything also moves the
 campaigns it cannot rank, and each move has a cost the numbers do not show:
 the platform relearns, and someone has to explain the change. At 70 %, all
-17 campaigns moved in the committed report go the right way, and 88 of 106
+15 campaigns moved in the committed report go the right way, and 82 of 94
 across eight other versions of the data.
 
+**Why a borderline band, and 2,000 draws.** The probability is itself an
+estimate. With 300 draws it carried an error of about 3 points, and four
+campaigns changed decision when only the random seed changed. With 2,000
+draws the error is about 1 point. The band names the close calls instead of
+moving them. It does not remove the edge: over six seeds, two campaigns
+that sit on it still switch between "borderline" and "decrease". They are,
+by definition, the weakest moves in the plan.
+
 **What it costs.** Gain. The best possible plan under the same limits gains
-+1.44 %; this one delivers +1.25 %. Across the other versions, the shortcut
++1.44 %; this one delivers +1.19 %. Across the other versions, the shortcut
 that moves every campaign is ahead of it (decision 9).
 
 **Left out.** A full optimiser that equalises every campaign's next-euro
@@ -154,10 +163,12 @@ curves, not the values.
 average return, move one step from the bottom half to the top half.
 
 **Why.** It is the honest control. In the committed report the shortcut
-delivers +1.30 % against the plan's +1.25 %. Across eight other versions it
-is ahead too, +0.62 % against +0.46 %. Campaigns differ more in level than
-in how fast they saturate, so the two rankings mostly agree, and the
-shortcut moves every campaign where the plan holds back.
+delivers +1.30 % against the plan's +1.19 %. Across eight other versions it
+is ahead too, +0.62 % against +0.48 %. That is built in: every campaign of a
+channel shares one elasticity, so inside a channel the next euro ranks
+campaigns exactly as the average return does. Only the order between
+channels can differ, and it rests on a handful of uncertain numbers. The
+shortcut also moves every campaign where the plan holds back.
 
 The shortcut has one failure, and it is the expensive one. Nothing in it
 stops money from going to brand search and retargeting, the best average
@@ -226,8 +237,8 @@ prints the truth next to what was found.
 
 **What it showed.** The first version of the data had a balanced split, and
 the plan gained about 1 %. With the split planted wrong the plan finds the
-planted campaigns (5 moved, all the right way) and still gains little more
-than 1 %, because one cautious step moves 4.3 % of the budget. The size of the gain
+planted campaigns (4 moved, all the right way) and still gains little more
+than 1 %, because one cautious step moves 3.9 % of the budget. The size of the gain
 comes from the step, not from how wrong the split is.
 
 **Left out.** numpy and scipy. The fit is a few dozen lines of Newton's
@@ -302,7 +313,7 @@ repetitions.
 
 **What it showed.** Two campaigns were planted with a good return and no
 room. Both are held back, for the planted reason. In gain it is worth
-little here, +1.25 % against +1.23 % without the platforms' figures,
+little here, +1.19 % against +1.17 % without the platforms' figures,
 because they are small campaigns. Its value is the reason it gives: which
 lever to pull instead.
 
@@ -314,3 +325,35 @@ read. The best possible plan had to be recomputed with ceilings in it.
 types inside a platform beyond prospecting and retargeting. Where the lead
 form lives (in the platform or on the site) changes the quality of the
 lead, which the value of a lead already carries, not the budget logic.
+
+## 16. Say what the numbers say, and propose the test that would settle it
+
+**Chosen.** Three additions to the report that are conclusions, not
+estimates.
+
+- The payback test is shown channel by channel as well as for the whole
+  budget. When it fails even with a fifth less budget, the report says the
+  budget is too large at the margin, and names the channels that fail on
+  their average euro.
+- Campaigns raised in a channel whose spend follows demand are labelled
+  "increase, as a test".
+- A short list of tests: a second brand holdout, a first retargeting
+  holdout, and one larger move in the flagged channel, in its two largest
+  markets against the others.
+
+**Why.** An earlier version stopped one step short. It said the case for
+growing the budget was not there, when its own table failed at every size.
+It lowered LinkedIn by one step in five markets without saying that
+LinkedIn, a third of the budget, does not pay back in 18 months even on its
+average euro (23 months). And it spread small moves across many campaigns
+that need 31 weeks to read, while saying that only a planned change
+confirms a curve.
+
+**What it costs.** The verdict on a channel rests on the 18-month limit, on
+contracts that renew, on media cost alone and on last-click attribution.
+All four are stated next to it. The plan itself still keeps the total
+fixed: it does not bank the money it frees, it says that it should be.
+
+**Left out.** A plan that cuts the total. That needs the business to choose
+its limit, and a view of what each channel does for the others, which this
+data cannot give.

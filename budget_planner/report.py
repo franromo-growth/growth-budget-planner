@@ -19,11 +19,11 @@ CHANNEL_NAME = {
     "linkedin_retargeting": "LinkedIn retargeting",
 }
 BRAND_SECTION = 9
-FOLLOWS_DEMAND = 0.3  # correlation of spend with the demand index above which to say so
 DECISION = {
     "increase": "Increase",
     "decrease": "Decrease",
     "blocked": "Cannot rise",
+    "borderline": "Borderline",
     "no evidence": "No evidence",
     "fixed": "Not moved",
 }
@@ -145,6 +145,10 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
             )
         lines.append(line)
     same = next(r for r in result["payback"] if r["change"] == 0)
+    smallest = min(result["payback"], key=lambda r: r["change"])
+    failing = [
+        channel(r["channel"]) for r in result["payback_by_channel"] if not r["average_pays_back"]
+    ]
     limit = config["payback"]["max_months"]
     verdict = "inside" if same["pays_back"] else "beyond"
     lines.append(
@@ -157,6 +161,19 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
             "There is room to grow the total."
             if same["pays_back"]
             else "The case for growing the total budget is not there."
+        )
+        + (
+            f" It fails with {pct(-smallest['change'])} less budget too, so by this test the "
+            "budget is too large at the margin, not only at its limit. "
+            + (
+                f"{', '.join(failing)} "
+                f"{'does' if len(failing) == 1 else 'do'} not pay back in time even on the "
+                "average euro (section 5)."
+                if failing
+                else ""
+            )
+            if not smallest["pays_back"]
+            else ""
         )
     )
     up = next((w for w in result["watch"] if w["decision"] == "increase"), None)
@@ -287,6 +304,122 @@ def _brand_section(result: dict) -> list[str]:
     return out
 
 
+def _payback_by_channel(result: dict) -> list[str]:
+    limit = result["config"]["payback"]["max_months"]
+    rows = result["payback_by_channel"]
+    out = [
+        "Scaling every campaign alike hides where the answer comes from. The same test "
+        "channel by channel, at the current spend:",
+        "",
+        *table(
+            [
+                "Channel",
+                "Spend a day",
+                "Average euro pays back in",
+                "Next euro pays back in",
+                f"Next euro inside {limit} months",
+            ],
+            [
+                [
+                    channel(r["channel"]),
+                    eur(r["spend"]),
+                    f"{r['average_months']:.0f} months",
+                    f"{r['months']:.0f} months",
+                    "Yes" if r["pays_back"] else "No",
+                ]
+                for r in rows
+            ],
+        ),
+    ]
+    total = sum(r["spend"] for r in rows)
+    passing = [r for r in rows if r["pays_back"]]
+    failing = [r for r in rows if not r["average_pays_back"]]
+    conclusion = (
+        f"{len(passing)} of {len(rows)} channels "
+        f"{'passes' if len(passing) == 1 else 'pass'} at the margin, with "
+        f"{pct(sum(r['spend'] for r in passing) / total)} of this budget."
+    )
+    for r in failing:
+        conclusion += (
+            f" {channel(r['channel'])}, {pct(r['spend'] / total)} of it, does not pay back in "
+            f"{limit} months even on its average euro."
+        )
+    out += [
+        conclusion,
+        "",
+        "What follows, stated plainly. The plan in section 4 keeps the total fixed, so it "
+        "moves money from campaigns that fail this test badly to campaigns that fail it less "
+        "or pass it. That is the right direction and not the whole answer. By this test the "
+        "budget is too large at the margin: money freed from a channel that does not pay "
+        "back should only be re-spent where the next euro does, and otherwise kept."
+        + (
+            " And a channel that fails on its average euro is a decision for the business, "
+            "not for a reallocation step: cut it, or defend it with evidence that a last-click "
+            "table cannot give, such as a holdout by region. The verdict rests on the limit of "
+            f"{limit} months, on contracts that renew, and on media cost alone. It also rests "
+            "on last-click attribution, which is hardest on the channels that create demand "
+            "for others to collect (section 10)."
+            if failing
+            else ""
+        ),
+        "",
+    ]
+    return out
+
+
+def _tests_section(result: dict) -> list[str]:
+    tests = result.get("tests")
+    if not tests:
+        return []
+    out = [
+        "### Tests worth running",
+        "",
+        "The plan's steps are small and slow to read. A few deliberate changes would settle "
+        "more, and sooner, than the plan itself:",
+        "",
+    ]
+    rows = []
+    for t in tests:
+        if t["kind"] == "brand":
+            rows.append(
+                [
+                    "A second brand holdout",
+                    f"Switch `{t['campaign']}` off for 8 weeks",
+                    "Whether the result"
+                    + (f" in {', '.join(t['tested'])}" if t["tested"] else "")
+                    + " holds in another market, and whether a competitor takes the ad's place",
+                    f"{eur(t['stake'])} a year of brand search spend",
+                ]
+            )
+        elif t["kind"] == "held":
+            rows.append(
+                [
+                    "A first retargeting holdout",
+                    f"Exclude half of the audience of `{t['campaign']}` for 8 weeks",
+                    "How many of its leads come back without the ad. Nothing in this data "
+                    "measures it",
+                    f"{eur(t['stake'])} a year of retargeting spend",
+                ]
+            )
+        else:
+            names = " and ".join(f"`{c}`" for c in t["campaigns"])
+            rows.append(
+                [
+                    f"One larger move in {channel(t['channel'])}, whose spend follows demand",
+                    f"Raise {names} together from {eur(t['spend_before'])} to "
+                    f"{eur(t['spend_after'])} a day, and leave the other markets of the channel "
+                    "as they are, to compare",
+                    f"The channel's elasticity. Leads should go from {t['leads_before']:.1f} "
+                    f"to {t['leads_after']:.1f} a week, which takes about "
+                    f"{t['weeks_to_be_sure']:.0f} weeks to read against the other markets",
+                    f"{eur(t['stake'])} a year that the plan adds to the channel on a curve "
+                    "it flags as unreliable",
+                ]
+            )
+    out += table(["Test", "What to do", "What it settles", "What is at stake"], rows)
+    return out
+
+
 def _headroom_notes(data, config: dict) -> list[str]:
     if not data.has_delivery:
         return [
@@ -306,7 +439,9 @@ def _headroom_notes(data, config: dict) -> list[str]:
         f"- **Search.** A campaign can rise if it loses at least "
         f"{pct(limits['min_search_lost_to_budget'])} of its eligible impressions to budget, "
         "and only as far as buying them back. Impressions lost to rank need a better bid or "
-        "a better ad, not more budget.",
+        "a better ad, not more budget. A high share lost to budget has a second reading: "
+        "the bids or the target may be too generous for the budget. Lowering them buys more "
+        "clicks for the same money, and is worth trying before the budget is raised.",
         f"- **Meta and LinkedIn.** A campaign cannot rise once it has reached "
         f"{pct(limits['max_audience_reached'])} of its audience or shows "
         f"{limits['max_frequency']:g} times a week to each person. More budget would buy "
@@ -317,8 +452,15 @@ def _headroom_notes(data, config: dict) -> list[str]:
     ]
 
 
-def _plan_rows(plan) -> list[list[str]]:
-    order = {"increase": 0, "blocked": 1, "decrease": 2, "no evidence": 3, "fixed": 4}
+def _plan_rows(plan, tested: set) -> list[list[str]]:
+    order = {
+        "increase": 0,
+        "blocked": 1,
+        "decrease": 2,
+        "borderline": 3,
+        "no evidence": 4,
+        "fixed": 5,
+    }
     rows = []
     for i in sorted(plan.items, key=lambda i: (order[i.decision], -i.next_euro_return)):
         change = eur(i.current)
@@ -332,7 +474,8 @@ def _plan_rows(plan) -> list[list[str]]:
                 eur(i.average_return, 2),
                 f"{eur(i.next_euro_return, 2)} ({i.next_euro_low:.2f} to {i.next_euro_high:.2f})",
                 pct(i.probability_above),
-                DECISION[i.decision],
+                DECISION[i.decision]
+                + (", as a test" if i.decision == "increase" and i.channel in tested else ""),
                 change,
                 headroom.reading(i.delivery)
                 + (f": {headroom.BRAKES[i.brake]}" if i.brake and not i.fixed else ""),
@@ -372,9 +515,9 @@ def _planted(result: dict) -> list[str]:
                 for row in truth["split"]
             ],
         ),
-        f"Of the {judged} the plan moves, {right} go the way the truth says. A cheaper lead "
-        "is not always a better euro: a channel whose leads close worst stays below the rest "
-        "even where it is cheapest.",
+        f"Of the {judged} the plan would raise or lower, {right} go the way the truth says. "
+        "A cheaper lead is not always a better euro: a channel whose leads close worst stays "
+        "below the rest even where it is cheapest.",
         "",
     ]
     h = result["holdouts"][0] if result["holdouts"] else None
@@ -389,7 +532,9 @@ def _planted(result: dict) -> list[str]:
             ]
         )
     flagged = sorted(
-        channel(name) for name, (_, follows) in plan.demand.items() if follows > FOLLOWS_DEMAND
+        channel(name)
+        for name, (_, follows) in plan.demand.items()
+        if follows > result["config"]["plan"]["follows_demand"]
     )
     true_followers = sorted(
         channel(name) for name in plan.demand if name in (truth.get("spend_follows_demand") or [])
@@ -442,6 +587,34 @@ def _planted(result: dict) -> list[str]:
     return out
 
 
+def _elasticity_note(plan, truth: dict, config: dict) -> list[str]:
+    held = config["plan"]["fixed_channels"]
+    movable = [n for n in plan.elasticity if n not in held]
+    missed = [
+        n
+        for n in movable
+        if not plan.elasticity[n][1] <= truth["elasticity"][n] <= plan.elasticity[n][2]
+    ]
+    found = sorted(movable, key=lambda n: plan.elasticity[n][0])
+    true = sorted(movable, key=lambda n: truth["elasticity"][n])
+    out = (
+        "Every campaign of a channel shares its elasticity, so inside a channel the next euro "
+        "is the average return times that one number, and the two rank the campaigns in the "
+        "same order by construction. The curves can only change the order between channels, "
+        "and that rests on these few numbers. "
+    )
+    if missed:
+        out += f"The range misses the truth for {', '.join(channel(n) for n in missed)}. "
+    out += (
+        f"Estimated, {channel(found[0])} saturates fastest and {channel(found[-1])} slowest. "
+        f"In truth it is {channel(true[0])} and {channel(true[-1])}."
+        if (found[0], found[-1]) != (true[0], true[-1])
+        else f"The order between channels is right at both ends: {channel(true[0])} saturates "
+        f"fastest and {channel(true[-1])} slowest."
+    )
+    return [out, ""]
+
+
 def _truth_section(result: dict) -> list[str]:
     plan, truth, config = result["plan"], result["truth"], result["config"]
     alone, full = truth["curves_only"], truth["full"]
@@ -475,6 +648,7 @@ def _truth_section(result: dict) -> list[str]:
                 for name, (point, low, high, _) in plan.elasticity.items()
             ],
         ),
+        *_elasticity_note(plan, truth, config),
         *_planted(result),
         *table(
             ["Channel", "Channel ratio used", "True channel ratio"],
@@ -535,11 +709,13 @@ def _truth_section(result: dict) -> list[str]:
         )
     if full["naive"] >= 0.9 * full["realised"]:
         notes.append(
-            "- **The shortcut does as well as the curves.** Sorting campaigns by average "
-            "return and moving one step picks much the same winners and losers, because "
-            "campaigns differ more in level than in how fast they saturate. The curves do not "
-            "give a better ranking. They give the size of the gain, the answer on the total "
-            "budget in section 5, and a list of campaigns the data cannot rank."
+            "- **The shortcut does as well as the curves, and that is no accident.** Inside "
+            "a channel the two rank campaigns identically, and between channels the "
+            "elasticities are too uncertain to reorder them well. The curves do not give a "
+            "better ranking. They turn an average return into a next-euro return, which is "
+            "what the answer on the total budget in section 5 needs, and they say which "
+            "campaigns the data cannot rank. The shortcut also moves every campaign, where "
+            "the plan leaves the uncertain ones alone."
         )
     if truth["shortcut_expects"] > full["naive_with_brand"] and (
         full["naive_with_brand"] < full["naive"]
@@ -651,6 +827,11 @@ def _stress_notes(scores: dict) -> list[str]:
 def render(result: dict) -> str:
     plan, config, data = result["plan"], result["config"], result["data"]
     settings = config["plan"]
+    flagged_channels = {
+        name
+        for name, (_, follows) in plan.demand.items()
+        if follows > settings["follows_demand"] and name not in settings["fixed_channels"]
+    }
     by_channel = channel_rows(plan)
     weeks = max(len(c.weeks) for c in data.campaigns.values())
     out = [
@@ -712,7 +893,9 @@ def render(result: dict) -> str:
                     *(
                         [
                             f"{plan.demand[name][0]:.2f}",
-                            "Yes: needs a test" if plan.demand[name][1] > FOLLOWS_DEMAND else "No",
+                            "Yes: needs a test"
+                            if plan.demand[name][1] > settings["follows_demand"]
+                            else "No",
                         ]
                         if data.has_demand
                         else []
@@ -773,9 +956,11 @@ def render(result: dict) -> str:
         "",
         f"A campaign moves only if the probability that its next euro beats the next euro of "
         f"the movable budget as a whole ({eur(plan.reference, 2)}) is at least "
-        f"{pct(settings['evidence'])}, or at most {pct(1 - settings['evidence'])}. A move is "
-        f"one step of {pct(settings['step'])}, kept inside the spend the campaign has actually "
-        "seen. Total spend does not change.",
+        f"{pct(settings['evidence'])}, or at most {pct(1 - settings['evidence'])}. A campaign "
+        f"within {100 * settings['borderline']:.0f} points of either threshold is marked "
+        "borderline and left alone: another set of draws could put it on the other side. A "
+        f"move is one step of {pct(settings['step'])}, kept inside the spend the campaign has "
+        "actually seen. Total spend does not change.",
         "",
         *_headroom_notes(data, config),
         *table(
@@ -788,9 +973,25 @@ def render(result: dict) -> str:
                 "Spend a day",
                 "What its platform reports",
             ],
-            _plan_rows(plan),
+            _plan_rows(plan, flagged_channels),
         ),
     ]
+    if any(i.decision == "increase" and i.channel in flagged_channels for i in plan.items):
+        out += [
+            "“Increase, as a test”: the channel's spend follows demand (section 2), so its "
+            "curve is the least reliable here. Brand search and retargeting are held fixed "
+            "for that reason. These campaigns are not, because their platform shows "
+            "impressions lost to budget, which is evidence of room that does not come from "
+            "the curve. The rise is still a test of the curve: make it as section 6 "
+            "describes, in few markets and against the others.",
+            "",
+            "The demand index has a blind spot of its own. Organic clicks on the brand name "
+            "are partly the work of Meta and LinkedIn. Holding them constant removes what "
+            "those channels do through awareness, so the plan's direction, less LinkedIn and "
+            "Meta and more search, is the one a last-click table always gives. Section 5 "
+            "says what that means for the decision.",
+            "",
+        ]
     reasons = sorted({i.fixed for i in plan.items if i.fixed})
     out += ["Not moved:", "", *(f"- {reason.capitalize()}." for reason in reasons), ""]
     out += [
@@ -850,6 +1051,7 @@ def render(result: dict) -> str:
         "The last column is the share of the budget that would sit at a level its campaign has "
         "rarely or never run at. The higher it is, the more that row is an extrapolation.",
         "",
+        *_payback_by_channel(result),
         "## 6. How to know whether it worked",
         "",
     ]
@@ -889,17 +1091,33 @@ def render(result: dict) -> str:
         if up:
             out.append(
                 f"- **Undo the increase** if, after {up['weeks_to_be_sure']:.0f} weeks, the "
-                f"raised campaigns are not above the {up['leads_per_week_before']:.1f} leads a "
-                "week they brought before. Earlier than that, a bad stretch proves nothing."
+                "raised campaigns have not gained on the campaigns of the same channels that "
+                "were left alone. Compare with them, or with what the curve expects for those "
+                "weeks given the demand index, and not with the "
+                f"{up['leads_per_week_before']:.1f} leads a week of before: a raw before and "
+                "after would fail a good move made just ahead of a quiet season. Earlier than "
+                "that, a bad stretch proves nothing."
             )
         out += [
             "- **Check that the money was spent.** A campaign on a target cost or target return "
             "may not spend a higher budget, and a search campaign that already shows for nearly "
             "every search cannot. If spend does not follow the budget, the budget was not the "
             "lever.",
+            *(
+                [
+                    f"- **The lowered campaigns cannot be judged by their leads at all.** "
+                    f"{slow['weeks_to_be_sure']:.0f} weeks is longer than anyone will wait. "
+                    "They lose about one lead a week between them; what the move does there "
+                    "is free money, and it is judged by where that money went."
+                ]
+                if (slow := next((w for w in result["watch"] if w["decision"] == "decrease"), None))
+                and slow["weeks_to_be_sure"] > 104
+                else []
+            ),
             "- **Take the next step only after rerunning this report** with the new weeks in.",
             "",
         ]
+        out += _tests_section(result)
     else:
         out += ["No campaign moves, so there is nothing to watch.", ""]
 
@@ -985,6 +1203,9 @@ def render(result: dict) -> str:
         "- **It does not measure incrementality.** Only an experiment does: a holdout by "
         "region, or switching brand search off in one market. It reads such a test when the "
         "data holds one, for brand search only.",
+        "- **It takes Performance Max at its word.** Unless brand terms are excluded, it "
+        "collects brand searches and returning visitors like the campaigns this plan holds "
+        "fixed. The data does not say whether they are excluded.",
         "- **It does not see effects between channels**, such as Meta or LinkedIn creating "
         "the demand that brand search collects.",
         "- **It does not know sales capacity.** More leads in a market are worth less if "

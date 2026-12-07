@@ -101,3 +101,97 @@ def watch(plan: Plan, config: dict) -> list[dict]:
             )
         )
     return out
+
+
+def by_channel(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
+    """The payback test of the whole budget, channel by channel."""
+    settings = config["payback"]
+    wait = median_days_to_win / 30.4
+
+    def months(value_per_euro: float) -> float:
+        return wait + 12 / (value_per_euro * settings["gross_margin"])
+
+    held = set(config["plan"]["fixed_channels"])
+    channels: dict[str, list] = {}
+    for i in plan.items:
+        if i.channel not in held and i.current > 0:
+            channels.setdefault(i.channel, []).append(i)
+    out = []
+    for channel, items in channels.items():
+        spend = sum(i.current for i in items)
+        average = sum(i.average_return * i.current for i in items) / spend
+        next_euro = sum(i.next_euro_return * i.current for i in items) / spend
+        out.append(
+            dict(
+                channel=channel,
+                spend=spend,
+                average_months=months(average),
+                months=months(next_euro),
+                average_pays_back=months(average) <= settings["max_months"],
+                pays_back=months(next_euro) <= settings["max_months"],
+            )
+        )
+    return sorted(out, key=lambda r: r["months"])
+
+
+def tests(plan: Plan, holdouts: list[dict], config: dict) -> list[dict]:
+    """A few deliberate changes that would settle what the history cannot.
+
+    The plan's steps are small and slow to read. A holdout or a larger move
+    in one market answers a question in weeks.
+    """
+    out = []
+    brand = set(config["demand"]["brand_channels"])
+    tested = {h["market"] for h in holdouts}
+    untested = [i for i in plan.items if i.channel in brand and i.market not in tested]
+    if untested:
+        pick = max(untested, key=lambda i: i.current)
+        out.append(
+            dict(
+                kind="brand",
+                campaign=pick.key,
+                stake=365 * sum(i.current for i in plan.items if i.channel in brand),
+                tested=sorted(tested),
+            )
+        )
+    others = [i for i in plan.items if i.fixed and i.channel in config["plan"]["fixed_channels"]]
+    others = [i for i in others if i.channel not in brand]
+    if others:
+        pick = max(others, key=lambda i: i.curve.leads_per_day(i.current))
+        out.append(dict(kind="held", campaign=pick.key, stake=365 * sum(i.current for i in others)))
+    settings = config["tests"]
+    flagged = [
+        i
+        for i in plan.items
+        if not i.fixed
+        and not i.brake
+        and i.current > 0
+        and plan.demand.get(i.channel, (0, 0))[1] > config["plan"]["follows_demand"]
+    ]
+    if flagged:
+        # The channel with most at stake, moved in its two largest markets
+        # together so that the change is large enough to read.
+        spend: dict[str, float] = {}
+        for i in flagged:
+            spend[i.channel] = spend.get(i.channel, 0.0) + i.current
+        channel = max(spend, key=spend.get)
+        group = sorted((i for i in flagged if i.channel == channel), key=lambda i: -i.current)
+        picked = group[:2]
+        to = {i.key: i.current * min(1 + settings["move"], i.room or 9.0) for i in picked}
+        before = sum(7 * i.curve.leads_per_day(i.current) for i in picked)
+        after = sum(7 * i.curve.leads_per_day(to[i.key]) for i in picked)
+        out.append(
+            dict(
+                kind="move",
+                channel=channel,
+                campaigns=[i.key for i in picked],
+                held=[i.key for i in group[2:]],
+                spend_before=sum(i.current for i in picked),
+                spend_after=sum(to.values()),
+                leads_before=before,
+                leads_after=after,
+                weeks_to_be_sure=2.1232**2 * (after + before) / (after - before) ** 2,
+                stake=365 * sum(max(0.0, i.planned - i.current) for i in group),
+            )
+        )
+    return out

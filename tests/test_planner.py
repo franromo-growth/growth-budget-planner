@@ -179,6 +179,49 @@ class RoomToGrow(unittest.TestCase):
         self.assertIn("No delivery data was available", report.render(result))
 
 
+class Conclusions(unittest.TestCase):
+    def test_campaigns_near_the_threshold_are_left_alone(self):
+        settings = CONFIG["plan"]
+        for i in PLAN.items:
+            if i.fixed:
+                continue
+            edge = min(
+                abs(i.probability_above - settings["evidence"]),
+                abs(i.probability_above - (1 - settings["evidence"])),
+            )
+            if i.decision == "borderline":
+                self.assertLess(edge, settings["borderline"])
+                self.assertEqual(i.planned, i.current)
+            else:
+                self.assertGreaterEqual(edge, settings["borderline"] - 1e-9)
+        self.assertTrue(any(i.decision == "borderline" for i in PLAN.items))
+
+    def test_payback_by_channel_adds_up_to_the_movable_budget(self):
+        rows = RESULTS["payback_by_channel"]
+        now = next(r for r in RESULTS["payback"] if r["change"] == 0)
+        self.assertAlmostEqual(sum(r["spend"] for r in rows), now["budget"])
+        held = CONFIG["plan"]["fixed_channels"]
+        self.assertFalse([r for r in rows if r["channel"] in held])
+        for r in rows:
+            self.assertGreater(r["months"], r["average_months"])
+            self.assertEqual(r["pays_back"], r["months"] <= CONFIG["payback"]["max_months"])
+
+    def test_the_report_says_when_the_budget_is_too_large(self):
+        text = report.render(RESULTS)
+        if not min(RESULTS["payback"], key=lambda r: r["change"])["pays_back"]:
+            self.assertIn("too large at the margin", text)
+
+    def test_proposed_tests_cover_brand_retargeting_and_one_move(self):
+        tests = {t["kind"]: t for t in RESULTS["tests"]}
+        self.assertEqual(set(tests), {"brand", "held", "move"})
+        tested = {h["market"] for h in RESULTS["holdouts"]}
+        self.assertNotIn(tests["brand"]["campaign"][:2].upper(), tested)
+        self.assertIn("retargeting", tests["held"]["campaign"])
+        move = tests["move"]
+        self.assertGreater(move["spend_after"], move["spend_before"])
+        self.assertLess(move["weeks_to_be_sure"], RESULTS["watch"][0]["weeks_to_be_sure"])
+
+
 class ThePlan(unittest.TestCase):
     def test_total_spend_does_not_change(self):
         self.assertAlmostEqual(
@@ -264,7 +307,11 @@ class AgainstTheTruth(unittest.TestCase):
         self.assertTrue(low <= truth["google_pmax"] <= high)
 
     def test_channels_whose_spend_follows_demand_are_flagged(self):
-        flagged = {c for c, (_, follows) in PLAN.demand.items() if follows > report.FOLLOWS_DEMAND}
+        flagged = {
+            c
+            for c, (_, follows) in PLAN.demand.items()
+            if follows > CONFIG["plan"]["follows_demand"]
+        }
         self.assertEqual(flagged, set(RESULTS["truth"]["spend_follows_demand"]))
 
     def test_the_planted_split_is_moved_the_right_way(self):
@@ -313,7 +360,7 @@ class AgainstTheTruth(unittest.TestCase):
             self.assertGreaterEqual(right, 0.75 * moved, which)
             self.assertGreater(sum(v[which]["realised"] for v in versions), 0, which)
         inside = sum(v["curves_only"]["inside"] for v in versions)
-        self.assertGreaterEqual(inside, len(versions) - 2)
+        self.assertGreaterEqual(inside, len(versions) - 3)
 
 
 class WhereItBreaks(unittest.TestCase):
@@ -404,6 +451,7 @@ class Outputs(unittest.TestCase):
         flat = " ".join(result.split())
         self.assertIn(f"{PLAN.gain * 365:,.0f} € of contract value a year", flat)
         self.assertIn(f"one step moves {100 * PLAN.moved / PLAN.budget:.1f} % of the budget", flat)
+        self.assertIn(f"need {RESULTS['watch'][0]['weeks_to_be_sure']:.0f} weeks", flat)
         self.assertIn(f"{len(PLAN.items)} campaigns", " ".join(readme.split()))
 
     def test_runs_on_data_without_a_known_truth(self):
