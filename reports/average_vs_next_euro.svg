@@ -11,7 +11,6 @@
 <text x="569.5" y="288.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="middle">3 €</text>
 <line x1="696.0" x2="696.0" y1="52" y2="270" stroke="#d1d9e0" stroke-width="1"/>
 <text x="696.0" y="288.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#59636e" text-anchor="middle">4 €</text>
-<line x1="316.5" x2="316.5" y1="52" y2="270" stroke="#1f2328" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="178.0" y="81.0" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="end">Google Search, brand</text>
 <line x1="338.7" x2="667.2" y1="77.0" y2="77.0" stroke="#8c959f" stroke-width="1.5"/>
 <circle cx="667.2" cy="77.0" r="5" fill="#ffffff" stroke="#8c959f" stroke-width="2"/>

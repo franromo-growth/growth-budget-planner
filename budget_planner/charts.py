@@ -33,6 +33,16 @@ def _text(x, y, label, anchor="start", colour=MUTED, size=12) -> str:
     )
 
 
+def _ticks(high: float, most: int = 6) -> list[float]:
+    """Round tick values (1, 2 or 5 times a power of ten) from zero up to `high`."""
+    size = 10 ** math.floor(math.log10(high))
+    for factor in (0.1, 0.2, 0.5, 1, 2, 5, 10):
+        if high / (size * factor) <= most:
+            break
+    step = size * factor
+    return [step * k for k in range(int(high / step) + 1)]
+
+
 def returns_chart(rows: list[dict], title: str) -> str:
     """Average return against next-euro return, one row per channel."""
     width, left, right, top, row = 720, 190, 24, 60, 34
@@ -49,10 +59,6 @@ def returns_chart(rows: list[dict], title: str) -> str:
             f'stroke="{GRID}" stroke-width="1"/>'
         )
         body.append(_text(x(tick), height - 16, f"{tick} €", "middle"))
-    body.append(
-        f'<line x1="{x(1):.1f}" x2="{x(1):.1f}" y1="{top - 8}" y2="{height - 34}" '
-        f'stroke="{INK}" stroke-width="1" stroke-dasharray="4 3"/>'
-    )
     for i, r in enumerate(rows):
         centre = top + row * i + row / 2
         body.append(_text(left - 12, centre + 4, r["label"], "end", INK))
@@ -90,15 +96,13 @@ def curve_chart(item: Item, title: str) -> str:
         return top + (height - top - bottom) * (1 - leads / y_high)
 
     body = []
-    for i in range(5):
-        level = y_high * i / 4
+    for level in _ticks(y_high):
         body.append(
             f'<line x1="{left}" x2="{width - right}" y1="{y(level):.1f}" y2="{y(level):.1f}" '
             f'stroke="{GRID}" stroke-width="1"/>'
         )
         body.append(_text(left - 8, y(level) + 4, f"{level:.0f}", "end"))
-    for i in range(1, 5):
-        spend = x_high * i / 4
+    for spend in _ticks(x_high)[1:]:
         body.append(_text(x(spend), height - 22, f"{spend:.0f} €", "middle"))
     body.append(_text(width - right, height - 6, "spend a day", "end"))
     body.append(_text(16, 44, "Leads a week", "start", MUTED))
@@ -117,9 +121,10 @@ def curve_chart(item: Item, title: str) -> str:
         )
     line = " ".join(f"{x(s):.1f},{y(7 * item.curve.leads_per_day(s)):.1f}" for s in grid)
     body.append(f'<polyline points="{line}" fill="none" stroke="{BLUE}" stroke-width="2"/>')
+    lower_first = item.planned < item.current
     for spend, label, colour, anchor in (
-        (item.current, "now", INK, "end"),
-        (item.planned, "planned", RED, "start"),
+        (item.current, "now", INK, "start" if lower_first else "end"),
+        (item.planned, "planned", RED, "end" if lower_first else "start"),
     ):
         body.append(
             f'<line x1="{x(spend):.1f}" x2="{x(spend):.1f}" y1="{top}" y2="{height - bottom}" '
