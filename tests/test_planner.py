@@ -251,9 +251,9 @@ class Outputs(unittest.TestCase):
                 self.assertIn(cell, text, row)
         for figure in re.findall(r"[+-]\d\.\d\d %", result):
             self.assertIn(figure, text)
-        self.assertIn(
-            f"{PLAN.gain * 365:,.0f} € of contract value a year", " ".join(result.split())
-        )
+        flat = " ".join(result.split())
+        self.assertIn(f"{PLAN.gain * 365:,.0f} € of contract value a year", flat)
+        self.assertIn(f"one step moves {100 * PLAN.moved / PLAN.budget:.1f} % of the budget", flat)
         self.assertIn(f"{len(PLAN.items)} campaigns", " ".join(readme.split()))
 
     def test_runs_on_data_without_a_known_truth(self):
