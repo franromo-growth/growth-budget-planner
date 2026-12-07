@@ -105,7 +105,7 @@ Not moved:
 
 Expected effect: +1.3 % attributed value (+0.8 % to +1.9 %), 12,455 € a year. Read it as an upper figure. The range covers the curves, the value of a lead and the channel ratio, but it is computed on the same data that picked the campaigns, so luck in the picking is counted as gain. It does not cover attribution, or a curve of another shape. Section 8 measures how much the plan delivers of what it expects.
 
-This is a small lever. Campaigns that already work return much the same at the margin, and one step moves 3.3 % of the budget. Reallocation is worth doing once the larger questions are settled: what signal the bidder receives, whether conversions arrive, whether the total budget pays back (section 5), and whether the channels cause the sales they are credited with.
+How large this lever is depends on the account: how far apart the campaigns' next-euro returns are, how much of the budget sits in the weak ones, and how far a step may go. Here one step moves 3.3 % of the budget between campaigns whose next euro returns from 0.45 € to 1.39 €. Weigh the result against the other levers: what signal the bidder receives, whether conversions arrive, whether the total budget pays back (section 5), and whether the channels cause the sales they are credited with.
 
 The same plan as a file: `plan.csv`.
 

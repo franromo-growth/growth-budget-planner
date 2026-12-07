@@ -472,10 +472,13 @@ def render(result: dict) -> str:
         "not cover attribution, or a curve of another shape. Section 8 measures how much the "
         "plan delivers of what it expects.",
         "",
-        "This is a small lever. Campaigns that already work return much the same at the "
-        "margin, and one step moves "
-        f"{pct(plan.moved / plan.budget, 1)} of the budget. Reallocation is worth doing once "
-        "the larger questions are settled: what signal the bidder receives, whether "
+        "How large this lever is depends on the account: how far apart the campaigns' "
+        "next-euro returns are, how much of the budget sits in the weak ones, and how far a "
+        f"step may go. Here one step moves {pct(plan.moved / plan.budget, 1)} of the budget "
+        f"between campaigns whose next euro returns from "
+        f"{eur(min(i.next_euro_return for i in plan.items if not i.fixed), 2)} to "
+        f"{eur(max(i.next_euro_return for i in plan.items if not i.fixed), 2)}. Weigh the "
+        "result against the other levers: what signal the bidder receives, whether "
         "conversions arrive, whether the total budget pays back (section 5), and whether the "
         "channels cause the sales they are credited with.",
         "",

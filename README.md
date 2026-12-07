@@ -63,14 +63,20 @@ Several results here are not flattering, and they are the point:
 
 ### How big a lever this is
 
-Small, and that is a finding. Moving budget between campaigns that already
-work is expected to bring about 12,455 € of contract value a year here, and
-delivers less. In the same company, one tracking fault in one market kept
-12,940 € of value from the bidder in under eight months (the committed
-report of `crm-to-bidding`). Reallocation is worth doing once the larger
-levers are in order: what signal the bidder receives, whether conversions
-arrive, whether the total budget pays back, and whether the channels cause
-the sales they are credited with.
+In this company, small. Moving budget between campaigns is expected to bring
+about 12,455 € of contract value a year, and delivers less. In the same
+company, one tracking fault in one market kept 12,940 € of value from the
+bidder in under eight months (the committed report of `crm-to-bidding`).
+
+That size is a property of the data, not of reallocation. It depends on how
+far apart the campaigns' next-euro returns are, how much of the budget sits
+in the weak ones, and how far one step is allowed to go. Tallybrook's split
+is already reasonable and one step moves 3.3 % of the budget. An account
+with a worse starting split has more to gain. What the planner does is
+measure the size of the lever for the account in front of it, so that it can
+be weighed against the others: what signal the bidder receives, whether
+conversions arrive, whether the total budget pays back, and whether the
+channels cause the sales they are credited with.
 
 ![Average and next-euro return by channel](reports/average_vs_next_euro.svg)
 
