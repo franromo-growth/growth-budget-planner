@@ -1,0 +1,98 @@
+"""Two questions that follow the plan: is the budget the right size, and how
+will anyone know whether the moves worked."""
+
+from __future__ import annotations
+
+from .curves import Curve
+from .plan import Plan, quantile
+
+
+def payback(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
+    """Months for the next euro to come back, at three sizes of the whole budget.
+
+    Every campaign is scaled alike. The next euro of the whole budget returns
+    the spend-weighted mean of the campaigns' next-euro returns. A contract
+    pays its annual value over twelve months, at the gross margin, after the
+    time a lead takes to close.
+    """
+    settings = config["payback"]
+    wait = median_days_to_win / 30.4
+
+    def months(value_per_euro: float) -> float:
+        return wait + 12 / (value_per_euro * settings["gross_margin"])
+
+    out = []
+    for change in settings["scenarios"]:
+        spend = {i.key: i.current * (1 + change) for i in plan.items}
+        budget = sum(spend.values())
+        outside = sum(s for i in plan.items if not i.low <= (s := spend[i.key]) <= i.high)
+
+        def marginal(curve_of, spend=spend, budget=budget) -> float:
+            total = 0.0
+            for i in plan.items:
+                curve, value = curve_of(i)
+                total += value * curve.next_euro(spend[i.key]) * spend[i.key]
+            return total / budget
+
+        def value(curve_of, spend=spend) -> float:
+            return sum(
+                v * c.leads_per_day(spend[i.key]) for i in plan.items for c, v in [curve_of(i)]
+            )
+
+        point = marginal(lambda i: (i.curve, i.value_used))
+        draws = []
+        for d in range(len(plan.items[0].draws)):
+            draws.append(
+                marginal(lambda i, d=d: (Curve(i.draws[d][0], i.draws[d][1]), i.draws[d][2]))
+            )
+        now = value(lambda i: (i.curve, i.value_used))
+        out.append(
+            dict(
+                change=change,
+                budget=budget,
+                value=now,
+                average_months=months(now / budget),
+                next_euro=point,
+                months=months(point),
+                months_low=months(quantile(draws, 0.9)),
+                months_high=months(quantile(draws, 0.1)),
+                pays_back=months(point) <= settings["max_months"],
+                outside_observed=outside / budget,
+            )
+        )
+    return out
+
+
+def watch(plan: Plan, config: dict) -> list[dict]:
+    """What to expect after the moves, and how long it takes to see them.
+
+    Lead counts are small and a step is 15 %, so the change is slow to show.
+    For each group (campaigns raised, campaigns lowered) this gives the leads
+    expected over the watch period with their range, and the number of weeks
+    before the change stands out from chance.
+    """
+    weeks = config["check"]["weeks"]
+    out = []
+    for decision in ("increase", "decrease"):
+        group = [i for i in plan.items if i.decision == decision and i.planned != i.current]
+        if not group:
+            continue
+        before = sum(7 * i.curve.leads_per_day(i.current) for i in group)
+        after = sum(7 * i.curve.leads_per_day(i.planned) for i in group)
+        expected = after * weeks
+        spread = 1.2816 * expected**0.5
+        out.append(
+            dict(
+                decision=decision,
+                campaigns=len(group),
+                spend_before=sum(i.current for i in group),
+                spend_after=sum(i.planned for i in group),
+                leads_per_week_before=before,
+                leads_per_week_after=after,
+                expected=expected,
+                low=max(0.0, expected - spread),
+                high=expected + spread,
+                weeks_to_see=1.2816**2 * (after + before) / (after - before) ** 2,
+            )
+        )
+    return out
