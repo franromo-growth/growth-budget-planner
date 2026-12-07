@@ -128,7 +128,7 @@ def run(template: Plan, config: dict) -> dict:
         campaigns = 0
         for _ in range(settings["runs"]):
             items, truths = simulate(template, scenario, rng)
-            plan = decide(items, {}, config, rng, settings["draws"])
+            plan = decide(items, {}, config, rng, settings["draws"], template.hurdle)
 
             def leads(item, spend, truths=truths):
                 return truths[item.key].leads(spend)

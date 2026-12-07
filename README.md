@@ -14,78 +14,53 @@ things are wrong with that:
   decision is about the next euro, which is worth less.
 - The best returns belong to brand search and retargeting, which collect
   demand that would mostly arrive anyway.
-- A good return does not mean a larger budget would be spent. A search
-  campaign that loses its impressions to rank, or a Meta campaign that has
-  reached its audience, needs another lever.
-
-With a few leads a week, most differences between campaigns are also noise,
-and a plan that moves everything is mostly moving noise.
+- "Better than another campaign" is not the test. The test is whether the
+  euro pays back, and a budget can fail it everywhere at once.
 
 ## Result
 
 The repo ships with the data of a fictional company, Tallybrook: 37
-campaigns in six markets, 18 months, about 59,000 € a month. Budget
-problems were planted in it, with sizes fixed before the planner was run,
-and its true response curves and ceilings are known, so the plan can be
-scored ([full report](reports/report.md)).
-
-What the committed report concludes, largest first:
+campaigns in six markets, 18 months, €59,282 a month. Budget problems
+were planted in it, with sizes fixed before the planner was run, and its
+true response curves are known, so the plan can be scored
+([full report](reports/report.md)).
 
 | Question | Answer in the committed report |
 |---|---|
-| Does brand search earn its 4.54 € per euro? | No. Switched off in France for 8 weeks, 88 % of its clicks (60 % to 115 %) arrived anyway. Its return is nearer 0.56 € |
-| What happens if budget follows the best average return? | It goes to brand search and retargeting. That promises +3.83 % and delivers +0.16 % |
-| Does the total budget pay back? | No. The next euro takes 21 months against a limit of 18 months, and 20 months with a fifth less budget. One channel of five passes |
+| Does brand search earn its €4.54 per euro? | No. Switched off in France for 8 weeks, 88% of its clicks (60% to 115%) arrived anyway. Its return is nearer €0.56 |
+| What if budget follows the best average return? | It goes to brand search and retargeting. That promises +3.83% and delivers +0.16% |
+| Does the total budget pay back? | Not at the margin. The next euro takes 21 months against a limit of 18 months. No channel of five clearly passes |
 | Which channel is the open question? | LinkedIn, a third of the budget, takes 23 months even on its average euro |
+| What should change now? | 11 campaigns down a step and 1 up. €140 a day is freed, €7 is re-spent and €133 is kept: 6.8% less spend for 2.8% less attributed value |
 | Which campaigns deserve a rise and cannot take it? | 2. One search campaign loses its impressions to rank, one Meta campaign has used up its audience |
-| Which campaigns should move? | 15 of 37, by one step: 76 € a day, 3.9 % of the budget, for an expected +1.5 % |
 
-The planted problems, next to what the planner found:
+Each euro the plan stops spending was returning €0.53, against the €0.91 a
+euro needs to pay back in 18 months. Scored against the true curves,
+ceilings and lead values, which the planner never reads, and counting the
+money kept at that €0.91:
 
-| Planted problem | Truth | Found |
+| Check | This data | Average of eight other random versions |
 |---|---|---|
-| One budget split copied to every market, where a lead costs up to 50 % more or 40 % less | 7 campaigns with a changed cost | 4 moved, all the way the truth says. One is at its lowest spend, one is held back by its audience, one is too small to judge |
-| Brand search collects demand | 85 % of its leads arrive anyway | 88 % of its clicks arrived anyway (60 % to 115 %) |
-| Spend follows demand in search and retargeting | Five channels | The same five flagged as "needs a test" |
-| A good return with no room, in search | Generic search in Spain loses 60 % of its impressions to rank | Held back: loses impressions to rank, not to budget |
-| Cheap leads with no room, in Meta | Meta in Spain already reaches most of its audience | Held back: has already reached most of its audience |
+| Moves in the right direction | 12 of 12 | 108 of 116 |
+| Net gain the plan expects | +2.08% | +2.37% |
+| Net gain the plan delivers | +2.79% | +2.82% |
+| Best possible plan under the same limits | +3.13% | +3.13% |
+| Shortcut: sort by average return, total held fixed | +1.30% | +0.62% |
 
-Scored against the true curves, ceilings and lead values, which the planner
-never reads:
+What the report says against itself:
 
-| Check | Result |
-|---|---|
-| Moves in the right direction | 15 of 15 |
-| Gain the plan expects | +1.49 % |
-| Gain the plan really delivers | +1.19 % |
-| Best possible plan under the same limits | +1.44 % |
-| Shortcut: sort by average return, brand and retargeting held out | +1.30 % |
-| Shortcut: sort by average return, brand and retargeting included | +0.16 % |
-
-### What the reallocation is worth, and what it is not
-
-Moving budget between campaigns is the smallest lever here: about 13,391 € of
-contract value a year, where one step moves 3.9 % of the budget. Three
-things about it are not flattering, and the report says them:
-
-- **A sort by average return does as well, once brand and retargeting are
-  held out.** +1.30 % against the plan's +1.19 % here, and +0.62 % against
-  +0.48 % on eight other random versions of the company. That is no
-  accident: every campaign of a channel shares one elasticity, so inside a
-  channel the next euro ranks campaigns exactly as the average does. The
-  curves turn an average return into a next-euro return, which the answer
-  on the total budget needs, and they say which campaigns the data cannot
-  rank.
-- **The plan delivers less than it expects**, and most where spend follows
-  demand: rerun on simulated companies of that kind, it expects +3.19 % and
-  delivers +1.78 %.
-- **The steps are too small to read.** The raised campaigns need 31 weeks
-  for a reliable read. So the report also proposes three tests that would
-  settle more, sooner: a second brand holdout, a first retargeting holdout,
-  and one larger move in generic search in two markets.
-
-The value of the tool is in the first table: it measures each lever for the
-account in front of it, so that they can be weighed against one another.
+- **The plan does not rank campaigns better than a sort by average
+  return.** Every campaign of a channel shares one elasticity, so inside a
+  channel the two rank alike. The plan is ahead because it asks whether a
+  euro pays back, and can stop spending it. That needs a next-euro return,
+  which is what the curves are for.
+- **It expects more than it delivers where spend follows demand**: rerun on
+  simulated companies of that kind, it expects +1.77% and delivers +0.96%.
+- **One step cannot be read in leads.** So the report proposes three tests
+  that would settle more, sooner: a second brand holdout, a first
+  retargeting holdout, and one larger move in generic search.
+- **The channel verdicts are mostly "not established".** The 80% range of
+  three channels of five crosses the 18-month limit.
 
 ![Average and next-euro return by channel](reports/average_vs_next_euro.svg)
 
@@ -127,18 +102,20 @@ python -m unittest discover -s tests
 5. **Doubt.** The history is redrawn 2,000 times in blocks of a quarter,
    together with the value of a lead and the channel ratio. Every range in
    the report comes from those draws.
-6. **Decision.** A campaign moves if its next euro beats the rest of the
-   budget in at least 70 % of the draws, or in at most 30 %. Within 4 points
-   of either threshold it is marked borderline and left alone. One step of
-   15 %, inside the spend it has already seen. Brand search, retargeting
-   and campaigns under a lead a week stay put.
+6. **Decision.** The bar is the return a euro needs to pay back in 18
+   months. A campaign moves if its next euro clears it in at least 70% of
+   the draws, or in at most 30%. Within 4 points of either threshold it is
+   marked borderline and left alone. One step of 15%, inside the spend it
+   has already seen. Money freed is re-spent only above the bar, and
+   otherwise kept. Brand search, retargeting and campaigns under a lead a
+   week stay put.
 7. **Room.** A rise also needs somewhere to go, read by type of campaign
    from what its platform reports. Search: impressions lost to budget (not
    to rank). Meta and LinkedIn: audience reached and frequency. Any
    campaign: whether it spends the budget it has.
-8. **Total.** Does the next euro pay back within 18 months at 20 % less,
-   the current budget and 20 % more, and channel by channel? Brand search
-   and retargeting are left out of the sum.
+8. **Total.** Does the next euro pay back within 18 months at 20% less,
+   the current budget and 20% more, and channel by channel, with its range?
+   Brand search and retargeting are left out of the sum.
 9. **Afterwards.** What to expect in six weeks, how long the change takes
    to show, what would undo it, and three tests that would teach more than
    the plan's own steps.
@@ -168,15 +145,16 @@ It needs at least 52 weeks of history. The value file is the `values.csv` that
 
 ## Method and decisions
 
-[docs/decisions.md](docs/decisions.md) explains the sixteen choices behind
+[docs/decisions.md](docs/decisions.md) explains the seventeen choices behind
 the method, what each one costs and what was left out. The short version:
 
 | Decision | Instead of |
 |---|---|
 | Next-euro return | Average return |
+| Measured against the return that pays back, money kept if nothing clears it | Comparing campaigns with one another on a fixed total |
 | One elasticity per channel | One per campaign, too noisy to estimate |
-| Move only with 70 % evidence, and not on a near miss | Equalising every campaign's return |
-| One 15 % step inside observed spend | A jump to the computed optimum |
+| Move only with 70% evidence, and not on a near miss | Equalising every campaign's return |
+| One 15% step inside observed spend | A jump to the computed optimum |
 | Brand, retargeting and tiny campaigns not moved | Treating every budget as a lever |
 | A demand index in the fit | Reading a busy season as spend working |
 | Brand judged by a holdout | Brand judged by its attributed return |
@@ -198,8 +176,11 @@ the method, what each one costs and what was left out. The short version:
   budget change confirms their elasticity.
 - **The holdout is read in clicks.** One market and eight weeks are too few
   to read it in leads, and the report says so.
-- **The expected gain is an upper figure.** It is computed on the same data
+- **The expected gain is optimistic.** It is computed on the same data
   that picked the campaigns.
+- **The bar is an assumption.** 18 months, an 80% gross margin, contracts
+  that renew and media cost alone. Change them in `config.toml` and the
+  plan changes with them.
 - **No effects between channels**, no sales capacity, no creative fatigue.
   The demand index is itself partly the work of Meta and LinkedIn, so the
   plan leans the way last click always leans: towards search.
@@ -225,7 +206,7 @@ the method, what each one costs and what was left out. The short version:
 | `data/synthetic/` | Tallybrook's data and its generator |
 | `data/inputs/values.csv` | Lead values from `crm-to-bidding` |
 | `reports/` | The committed report, plan and charts |
-| `tests/` | 99 tests, including the checks against the truth |
+| `tests/` | 101 tests, including the checks against the truth |
 
 ## Licence
 

@@ -11,8 +11,8 @@ returned on average, and what one more euro would return. The plan uses the
 second.
 
 **Why.** A campaign can have an excellent average and much less left to give.
-In the committed report, Performance Max returns 1.23 € per euro on average
-and 0.82 € on the next euro. The gap between the two is not the same
+In the committed report, Performance Max returns €1.23 per euro on average
+and €0.82 on the next euro. The gap between the two is not the same
 everywhere (from 1.3 times in generic search to 1.9 in Microsoft Search), so
 the average says little about the size of what a budget change would bring.
 
@@ -97,15 +97,15 @@ holdout says about it is decision 14.
 
 ## 6. A move needs evidence, and "no evidence" is an answer
 
-**Chosen.** A campaign moves only if the probability that its next euro beats
-the next euro of the movable budget is at least 70 %, or at most 30 %. The
+**Chosen.** A campaign moves only if the probability that its next euro
+clears the bar (decision 17) is at least 70%, or at most 30%. The
 rest are labelled "no evidence" and stay. A campaign within 4 points of
 either threshold is labelled "borderline" and stays too.
 
 **Why.** Returns are estimates. A plan that moves everything also moves the
 campaigns it cannot rank, and each move has a cost the numbers do not show:
-the platform relearns, and someone has to explain the change. At 70 %, all
-15 campaigns moved in the committed report go the right way, and 82 of 94
+the platform relearns, and someone has to explain the change. At 70%, all
+12 campaigns moved in the committed report go the right way, and 108 of 116
 across eight other versions of the data.
 
 **Why a borderline band, and 2,000 draws.** The probability is itself an
@@ -117,15 +117,14 @@ that sit on it still switch between "borderline" and "decrease". They are,
 by definition, the weakest moves in the plan.
 
 **What it costs.** Gain. The best possible plan under the same limits gains
-+1.44 %; this one delivers +1.19 %. Across the other versions, the shortcut
-that moves every campaign is ahead of it (decision 9).
++3.13%; this one delivers +2.79%.
 
 **Left out.** A full optimiser that equalises every campaign's next-euro
 return.
 
-## 7. One step of 15 %, inside the spend already seen
+## 7. One step of 15%, inside the spend already seen
 
-**Chosen.** A move is at most 15 % of the campaign's budget and never leaves
+**Chosen.** A move is at most 15% of the campaign's budget and never leaves
 the range between the 10th and 90th percentile of its weekly spend.
 
 **Why.** Two different reasons. Platforms relearn after a large budget
@@ -147,7 +146,7 @@ spend that follows demand, and small markets that saturate sooner.
 **Why.** Tallybrook's data was generated with the same kind of curve the
 planner fits, and one dataset can be lucky: the committed one is. Doing well
 there shows the code is right, not that the method is. The hard cases show
-what holds (the direction of the moves, in 89 % to 98 % of cases) and what
+what holds (the direction of the moves, in 89% to 98% of cases) and what
 does not (the promised size: the plan expects up to 1.8 times what it
 delivers, and most when spend follows demand).
 
@@ -162,40 +161,43 @@ curves, not the values.
 **Chosen.** The plan is scored next to the common shortcut: sort campaigns by
 average return, move one step from the bottom half to the top half.
 
-**Why.** It is the honest control. In the committed report the shortcut
-delivers +1.30 % against the plan's +1.19 %. Across eight other versions it
-is ahead too, +0.62 % against +0.48 %. That is built in: every campaign of a
-channel shares one elasticity, so inside a channel the next euro ranks
-campaigns exactly as the average return does. Only the order between
-channels can differ, and it rests on a handful of uncertain numbers. The
-shortcut also moves every campaign where the plan holds back.
+**Why.** It is the honest control, and it says where the plan's gain comes
+from. In the committed report the shortcut delivers +1.30% against the
+plan's +2.79%, and +0.62% against +2.82% across eight other versions. The
+plan is not ahead because it ranks better: every campaign of a channel
+shares one elasticity, so inside a channel the next euro ranks campaigns
+exactly as the average return does, and the order between channels rests
+on a handful of uncertain numbers. It is ahead because of the bar
+(decision 17). With the total held fixed, as an earlier version of this
+planner did, the shortcut won: +1.30% against +1.19%. That result is what
+showed that comparing campaigns with one another was the wrong question.
 
 The shortcut has one failure, and it is the expensive one. Nothing in it
 stops money from going to brand search and retargeting, the best average
-returns in the account. On the fitted curves that version promises +3.83 %.
-In truth it delivers +0.16 %: they spend what the searches and the site's
+returns in the account. On the fitted curves that version promises +3.83%.
+In truth it delivers +0.16%: they spend what the searches and the site's
 visitors allow, the extra budget is not spent, and the campaigns that gave
 it up lose their leads.
 
-What the curves add is therefore not a better ranking. It is the size of the
-gain, the answer on the total budget, and the list of campaigns the data
-cannot rank.
+What the curves add is therefore not a better ranking. It is a next-euro
+return to hold against the bar, the answer on the total budget, and the
+list of campaigns the data cannot rank.
 
 **Left out.** A dataset built to make the shortcut lose. The data was
 revised once to plant the budget problems of decision 12, with sizes fixed
-before the planner was run on them. The shortcut still wins among the
-campaigns the plan moves, and the report says so.
+before the planner was run on them. The shortcut still ranks as well as the
+curves do, and the report says so.
 
 ## 10. The total budget gets a yes or no, not a number
 
-**Chosen.** Three sizes are tested (20 % less, current, 20 % more): does the
-next euro pay back within 18 months, at an 80 % gross margin, counting the
+**Chosen.** Three sizes are tested (20% less, current, 20% more): does the
+next euro pay back within 18 months, at an 80% gross margin, counting the
 time a lead takes to close. Brand search and retargeting are left out of
 the sum.
 
 **Why.** "The optimal budget" would be read off the far end of a curve
 fitted somewhere else. The table shows how much of each scenario lies
-outside observed spend (7 % at current size, 38 % at 20 % more), so the
+outside observed spend (7% at current size, 38% at 20% more), so the
 reader sees how far each row is a guess. Brand search and retargeting are
 left out because their spend follows demand and site traffic: a larger
 budget there is not spent, and the attributed return of brand is the one
@@ -223,9 +225,9 @@ incrementality question and need other data.
 **Chosen.** Python's standard library only. The data is the fictional
 company shared by the four repositories of this portfolio, with budget
 problems built in: one budget split copied to every market although a lead
-costs up to 50 % more or 40 % less from one to the next, demand that moves
+costs up to 50% more or 40% less from one to the next, demand that moves
 with the calendar and pulls search spend with it, brand search and
-retargeting that collect demand (85 % of brand leads would arrive anyway),
+retargeting that collect demand (85% of brand leads would arrive anyway),
 and two campaigns with a good return and no room to grow.
 
 **Why.** Anyone can run it with nothing to install and read every line that
@@ -236,10 +238,12 @@ have, each was sized before the planner was run on it, and the report
 prints the truth next to what was found.
 
 **What it showed.** The first version of the data had a balanced split, and
-the plan gained about 1 %. With the split planted wrong the plan finds the
-planted campaigns (4 moved, all the right way) and still gains little more
-than 1 %, because one cautious step moves 3.9 % of the budget. The size of the gain
-comes from the step, not from how wrong the split is.
+the plan gained about 1%. With the split planted wrong the plan finds the
+planted campaigns (4 moved, all the right way) and, with the total held
+fixed, still gained little more than 1%: one cautious step between
+campaigns is a small lever however wrong the split is. The larger finding
+was that most of the budget does not clear the payback bar at all
+(decision 17).
 
 **Left out.** numpy and scipy. The fit is a few dozen lines of Newton's
 method.
@@ -277,13 +281,13 @@ leads with no paid source in those weeks, against what the demand index
 predicts, as a share of what the campaign would have brought.
 
 **Why.** It is the only number in the report that says what an ad caused.
-In the committed data 88 % of the clicks arrived anyway (60 % to 115 %),
-where the truth is 85 %. That turns the best return of the account, 4.54 €
-per euro, into about 0.56 €.
+In the committed data 88% of the clicks arrived anyway (60% to 115%),
+where the truth is 85%. That turns the best return of the account, €4.54
+per euro, into about €0.56.
 
 **What it costs.** It can be read in clicks and not in leads. A few dozen
 brand leads in one market for eight weeks are inside the weekly noise, and
-the report shows that range (from -44 % to 355 %) instead of hiding it. The
+the report shows that range (from -44% to 355%) instead of hiding it. The
 step from clicks to leads is an assumption, stated as one.
 
 **Left out.** Recommending to switch brand off. One market and eight weeks,
@@ -298,9 +302,9 @@ campaign, and uses what the platform reports over the latest 13 weeks:
 
 | Type | Can rise if | Otherwise the lever is |
 |---|---|---|
-| Search | It loses at least 10 % of its eligible impressions to budget, and only as far as buying them back | The bid or the quality of the ad, when impressions are lost to rank |
-| Meta and LinkedIn | It has reached under 75 % of its audience and shows under 3.5 times a week | A wider audience or new creative |
-| Any | It spends at least 85 % of the budget it has | The bid strategy or its target |
+| Search | It loses at least 10% of its eligible impressions to budget, and only as far as buying them back | The bid or the quality of the ad, when impressions are lost to rank |
+| Meta and LinkedIn | It has reached under 75% of its audience and shows under 3.5 times a week | A wider audience or new creative |
+| Any | It spends at least 85% of the budget it has | The bid strategy or its target |
 
 Retargeting is not tested: it is held fixed like brand search (decision 5).
 
@@ -313,8 +317,7 @@ repetitions.
 
 **What it showed.** Two campaigns were planted with a good return and no
 room. Both are held back, for the planted reason. In gain it is worth
-little here, +1.19 % against +1.17 % without the platforms' figures,
-because they are small campaigns. Its value is the reason it gives: which
++2.79% against +2.47% without the platforms' figures. Its value is the reason it gives: which
 lever to pull instead.
 
 **What it costs.** The thresholds are conventions, not estimates, and the
@@ -332,9 +335,11 @@ lead, which the value of a lead already carries, not the budget logic.
 estimates.
 
 - The payback test is shown channel by channel as well as for the whole
-  budget. When it fails even with a fifth less budget, the report says the
-  budget is too large at the margin, and names the channels that fail on
-  their average euro.
+  budget, each with its 80% range and, on this data, the truth. The verdict
+  is yes or no only when the whole range lies on one side of the limit;
+  otherwise it is "not established". When the test fails even with a fifth
+  less budget, the report says the budget is too large at the margin, and
+  names the channels that fail on their average euro.
 - Campaigns raised in a channel whose spend follows demand are labelled
   "increase, as a test".
 - A short list of tests: a second brand holdout, a first retargeting
@@ -346,14 +351,45 @@ growing the budget was not there, when its own table failed at every size.
 It lowered LinkedIn by one step in five markets without saying that
 LinkedIn, a third of the budget, does not pay back in 18 months even on its
 average euro (23 months). And it spread small moves across many campaigns
-that need 31 weeks to read, while saying that only a planned change
-confirms a curve.
+that could not be read in leads, while saying that only a planned change
+confirms a curve. A later version printed "passes" for generic search on a
+central estimate of 16 months whose range runs from 13 to 20, and whose
+truth is 20.
 
 **What it costs.** The verdict on a channel rests on the 18-month limit, on
 contracts that renew, on media cost alone and on last-click attribution.
-All four are stated next to it. The plan itself still keeps the total
-fixed: it does not bank the money it frees, it says that it should be.
+All four are stated next to it.
 
-**Left out.** A plan that cuts the total. That needs the business to choose
-its limit, and a view of what each channel does for the others, which this
+**Left out.** A view of what each channel does for the others, which this
 data cannot give.
+
+## 17. The bar is the return that pays back, and money can be kept
+
+**Chosen.** A campaign's next euro is measured against the return a euro
+needs to pay back within the limit: 12 / ((18 months - the time a lead
+takes to close) x gross margin), €0.91 of contract value per euro here.
+Campaigns below it give one step. Campaigns above it, with room, take what
+they can. The rest is kept: the total can fall and never rises. The gain
+is reported net, counting each euro kept at the bar.
+
+**Why.** The first version compared each campaign with the rest of the
+budget and held the total fixed. Its own payback table then said that the
+budget failed at the margin, and its plan could only shuffle money between
+campaigns that failed. A reviewer put it plainly: the plan and the verdict
+answered different questions. With the bar, they answer the same one. In
+the committed report 12 campaigns give a step, one campaign clears the bar
+with room, and €133 a day of €1,950 is kept. Each euro kept was returning
+€0.53.
+
+**What it costs.** The bar is an assumption: the limit, the margin, renewal
+and media cost alone. A business with another limit gets another plan, so
+all four are in `config.toml`. Fewer campaigns are raised, because clearing
+a fixed bar is harder than beating a weak average. And the plan now
+recommends spending less on last-click evidence, which is hardest on the
+channels that create demand. That is why it is one step, and why the tests
+of decision 16 come with it.
+
+**Left out.** A cut to where the curve meets the bar. That is a jump far
+outside observed spend (decision 7). Setting `yardstick = "budget"` in
+`config.toml` brings back the comparison between campaigns on a fixed
+total.

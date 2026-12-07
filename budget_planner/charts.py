@@ -47,7 +47,9 @@ def returns_chart(rows: list[dict], title: str) -> str:
     """Average return against next-euro return, one row per channel."""
     width, left, right, top, row = 720, 190, 24, 60, 34
     height = top + row * len(rows) + 40
-    high = math.ceil(max(max(r["average"], r["next"]) for r in rows) + 0.2)
+    high = math.ceil(
+        max(r["average"] if r.get("held") else max(r["average"], r["next"]) for r in rows) + 0.2
+    )
 
     def x(value: float) -> float:
         return left + (width - left - right) * value / high
@@ -58,19 +60,21 @@ def returns_chart(rows: list[dict], title: str) -> str:
             f'<line x1="{x(tick):.1f}" x2="{x(tick):.1f}" y1="{top - 8}" y2="{height - 34}" '
             f'stroke="{GRID}" stroke-width="1"/>'
         )
-        body.append(_text(x(tick), height - 16, f"{tick} €", "middle"))
+        body.append(_text(x(tick), height - 16, f"€{tick}", "middle"))
     for i, r in enumerate(rows):
         centre = top + row * i + row / 2
         body.append(_text(left - 12, centre + 4, r["label"], "end", INK))
-        body.append(
-            f'<line x1="{x(r["next"]):.1f}" x2="{x(r["average"]):.1f}" y1="{centre}" '
-            f'y2="{centre}" stroke="{GREY}" stroke-width="1.5"/>'
-        )
+        if not r.get("held"):
+            body.append(
+                f'<line x1="{x(r["next"]):.1f}" x2="{x(r["average"]):.1f}" y1="{centre}" '
+                f'y2="{centre}" stroke="{GREY}" stroke-width="1.5"/>'
+            )
         body.append(
             f'<circle cx="{x(r["average"]):.1f}" cy="{centre}" r="5" fill="#ffffff" '
             f'stroke="{GREY}" stroke-width="2"/>'
         )
-        body.append(f'<circle cx="{x(r["next"]):.1f}" cy="{centre}" r="5" fill="{BLUE}"/>')
+        if not r.get("held"):
+            body.append(f'<circle cx="{x(r["next"]):.1f}" cy="{centre}" r="5" fill="{BLUE}"/>')
     body.append(
         f'<circle cx="{width - 300}" cy="22" r="5" fill="#ffffff" stroke="{GREY}" '
         f'stroke-width="2"/>'
@@ -103,7 +107,7 @@ def curve_chart(item: Item, title: str) -> str:
         )
         body.append(_text(left - 8, y(level) + 4, f"{level:.0f}", "end"))
     for spend in _ticks(x_high)[1:]:
-        body.append(_text(x(spend), height - 22, f"{spend:.0f} €", "middle"))
+        body.append(_text(x(spend), height - 22, f"€{spend:.0f}", "middle"))
     body.append(_text(width - right, height - 6, "spend a day", "end"))
     body.append(_text(16, 44, "Leads a week", "start", MUTED))
     grid = [x_high * k / 60 for k in range(3, 61)]

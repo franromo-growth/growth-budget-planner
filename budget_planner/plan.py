@@ -54,16 +54,35 @@ class Plan:
     items: list[Item]
     elasticity: dict  # channel -> (point, low, high, campaigns)
     ratio: dict  # channel -> dict(used, steps=[(seen, predicted), ...])
-    reference: float  # next-euro return of the movable budget as a whole
+    reference: float  # what a next euro is measured against (see `hurdle`)
     budget: float
     moved: float  # euros a day that change campaign
-    gain: float  # value a day, planned minus current
+    # Value a day, planned minus current, less what the change in spend would
+    # have to earn to pay back. With the total held fixed it is the plain value.
+    gain: float
     gain_low: float
     gain_high: float
     gain_probability: float
     value_now: float
     # channel -> (how much leads follow demand at a given spend, how much spend follows it)
     demand: dict = field(default_factory=dict)
+    hurdle: float | None = None  # return a euro needs to pay back in time, if that is the yardstick
+    kept: float = 0.0  # euros a day freed and not re-spent
+    value_change: float = 0.0  # value a day, planned minus current
+
+
+def hurdle(config: dict, median_days_to_win: float) -> float | None:
+    """Value per euro that pays a euro back within the limit, or None.
+
+    A contract pays its annual value month by month, at the gross margin,
+    after the time a lead takes to close. None when the plan is asked to
+    hold the total fixed and compare campaigns with one another.
+    """
+    if config["plan"].get("yardstick", "budget") != "payback":
+        return None
+    settings = config["payback"]
+    months = settings["max_months"] - median_days_to_win / 30.4
+    return 12 / (months * settings["gross_margin"])
 
 
 def quantile(values: list[float], q: float) -> float:
@@ -78,7 +97,14 @@ def _value_per_day(curve: Curve, value: float, spend: float) -> float:
     return value * curve.leads_per_day(spend)
 
 
-def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draws: int) -> Plan:
+def decide(
+    items: list[Item],
+    seen: dict,
+    config: dict,
+    rng: random.Random,
+    draws: int,
+    hurdle: float | None = None,
+) -> Plan:
     """`seen` maps channel -> [(MQLs, MQLs predicted), (deals won, deals predicted)].
 
     Each pair compares what happened with what the lead values predicted, for
@@ -153,7 +179,7 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
     def reference(pick) -> float:
         return sum(pick(i) * i.current for i in movable) / sum(i.current for i in movable)
 
-    point_reference = reference(lambda i: i.next_euro_return)
+    point_reference = hurdle if hurdle is not None else reference(lambda i: i.next_euro_return)
     above = dict.fromkeys((i.key for i in items), 0)
     for d in range(draws):
 
@@ -161,7 +187,7 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
             a, b, value = i.draws[d]
             return value * Curve(a, b).next_euro(i.current)
 
-        ref = reference(draw_return)
+        ref = hurdle if hurdle is not None else reference(draw_return)
         for i in items:
             above[i.key] += draw_return(i) > ref
     for i in items:
@@ -199,12 +225,15 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         if i.decision == "decrease"
     }
     moved = min(sum(room.values()), sum(release.values()))
-    if moved > 0:
-        for i in items:
-            if i.key in room:
-                i.planned = i.current + moved * room[i.key] / sum(room.values())
-            if i.key in release:
-                i.planned = i.current - moved * release[i.key] / sum(release.values())
+    # Against a payback hurdle every campaign below it gives its full step,
+    # and what the campaigns above it cannot take is kept. With the total
+    # held fixed, only as much is freed as can be re-spent.
+    freed = sum(release.values()) if hurdle is not None else moved
+    for i in items:
+        if i.key in room and moved > 0:
+            i.planned = i.current + moved * room[i.key] / sum(room.values())
+        if i.key in release and freed > 0:
+            i.planned = i.current - freed * release[i.key] / sum(release.values())
 
     def total(spend_of, curve_of) -> float:
         return sum(_value_per_day(*curve_of(i), spend_of(i)) for i in items)
@@ -212,8 +241,12 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
     def point_curve(i):
         return i.curve, i.value_used
 
+    # Money freed and not re-spent must be worth what it would have earned at the hurdle.
+    kept = sum(i.current - i.planned for i in items)
+    credit = (hurdle or 0.0) * kept
     value_now = total(lambda i: i.current, point_curve)
-    gain = total(lambda i: i.planned, point_curve) - value_now
+    value_change = total(lambda i: i.planned, point_curve) - value_now
+    gain = value_change + credit
     gains = []
     for d in range(draws):
 
@@ -221,7 +254,9 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
             a, b, value = i.draws[d]
             return Curve(a, b), value
 
-        gains.append(total(lambda i: i.planned, curve_of) - total(lambda i: i.current, curve_of))
+        gains.append(
+            total(lambda i: i.planned, curve_of) - total(lambda i: i.current, curve_of) + credit
+        )
     return Plan(
         items=items,
         elasticity=elasticity,
@@ -235,6 +270,9 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         gain_probability=sum(g > 0 for g in gains) / draws,
         value_now=value_now,
         demand=demand_point,
+        hurdle=hurdle,
+        kept=kept,
+        value_change=value_change,
     )
 
 

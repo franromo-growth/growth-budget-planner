@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import contract, demand, evaluate, outlook, report, stress
 from .data import DATA_DIR, ROOT, VALUES, load, load_config
-from .plan import decide, items_from
+from .plan import decide, hurdle, items_from
 
 
 def _score(plan, leads, next_euro, worth, config: dict) -> dict:
@@ -68,9 +68,9 @@ def _against_truth(plan, truth: dict, config: dict) -> dict:
     # The split that was copied to every market: is each planted campaign moved the right way?
     planted = truth.get("planted_for_budget", {})
     movable = [i for i in plan.items if not i.fixed]
-    reference = sum(worth(i) * next_euro(i, i.current) * i.current for i in movable) / sum(
-        i.current for i in movable
-    )
+    reference = plan.hurdle or sum(
+        worth(i) * next_euro(i, i.current) * i.current for i in movable
+    ) / sum(i.current for i in movable)
     held = set(config["plan"]["fixed_channels"])
     scalable = [i for i in plan.items if i.channel not in held]
     split = []
@@ -105,6 +105,13 @@ def _against_truth(plan, truth: dict, config: dict) -> dict:
         predicted=plan.gain / plan.value_now,
         curves_only=_score(plan, leads, next_euro, evaluate.planner_value, config),
         full=_score(plan, leads, next_euro, worth, config),
+        channel_next_euro={
+            name: sum(worth(i) * next_euro(i, i.current) * i.current for i in members)
+            / sum(i.current for i in members)
+            for name in {i.channel for i in scalable}
+            for members in [[i for i in scalable if i.channel == name and i.current > 0]]
+            if members
+        },
         # Over the same campaigns as the payback section: everything but brand search.
         true_next_euro=sum(worth(i) * next_euro(i, i.current) * i.current for i in scalable)
         / sum(i.current for i in scalable),
@@ -127,7 +134,14 @@ def _other_versions(data_dir: Path, values_path: Path, config: dict) -> list[dic
             data = load(Path(folder), values_path, config)
         items, seen = items_from(data, config)
         rng = random.Random(config["curves"]["random_seed"])
-        plan = decide(items, seen, config, rng, config["check"]["version_draws"])
+        plan = decide(
+            items,
+            seen,
+            config,
+            rng,
+            config["check"]["version_draws"],
+            hurdle(config, data.median_days_to_win),
+        )
         out.append(_against_truth(plan, truth, config))
     return out
 
@@ -142,9 +156,10 @@ def run(data_dir: Path, values_path: Path, config: dict, versions: bool = False)
         )
     seed, draws = config["curves"]["random_seed"], config["curves"]["bootstrap_draws"]
     items, wins = items_from(data, config)
-    plan = decide(items, wins, config, random.Random(seed), draws)
+    bar = hurdle(config, data.median_days_to_win)
+    plan = decide(items, wins, config, random.Random(seed), draws, bar)
     platform_items, _ = items_from(data, config, leads="platform")
-    by_platform = decide(platform_items, wins, config, random.Random(seed), draws)
+    by_platform = decide(platform_items, wins, config, random.Random(seed), draws, bar)
     truth_file = data_dir / "ground_truth.json"
     truth = None
     if truth_file.exists():
@@ -155,7 +170,7 @@ def run(data_dir: Path, values_path: Path, config: dict, versions: bool = False)
             blind_items, _ = items_from(data, config)
             for item in blind_items:
                 item.brake, item.room = "", None
-            blind = decide(blind_items, wins, config, random.Random(seed), draws)
+            blind = decide(blind_items, wins, config, random.Random(seed), draws, bar)
             truth["blind"] = _against_truth(blind, raw, config)["full"]
     holdouts = demand.holdouts(data, config)
     return dict(

@@ -28,6 +28,12 @@ basis = "acv"            # the values in data/inputs/values.csv are annual contr
 min_leads_per_week = 1.0
 # A campaign moves only if the data says, with this probability, that its next
 # euro returns more (or less) than the next euro of the rest.
+# What a campaign's next euro is measured against. "payback": the return a euro
+# needs to come back within [payback] max_months; money freed from campaigns
+# below it is only re-spent on campaigns above it, and the rest is kept.
+# "budget": the next euro of the movable budget as a whole, with the total
+# held fixed (docs/decisions.md, 17).
+yardstick = "payback"
 evidence = 0.70
 # A campaign this close to the evidence threshold is marked borderline and
 # left alone: the draws cannot place it on one side reliably.

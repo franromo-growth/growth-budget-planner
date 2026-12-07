@@ -1,8 +1,8 @@
 """Response curves: how many leads a campaign brings at each level of spend.
 
 The form is a power curve, leads a day = a * spend ** b. With b below 1 every
-extra euro brings less than the one before. b is the elasticity: a 10 % rise
-in spend brings about b * 10 % more leads.
+extra euro brings less than the one before. b is the elasticity: a 10% rise
+in spend brings about b * 10% more leads.
 
 One elasticity is estimated per channel and shared by its markets; each
 campaign keeps its own level a. When a demand index is available, the fit

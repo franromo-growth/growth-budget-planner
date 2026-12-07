@@ -46,9 +46,20 @@ def true_lead_values(truth: dict, items: list[Item], incremental: bool = True):
     return lambda item: values[item.key]
 
 
+def _credit(plan: Plan, spend_now: float) -> float:
+    """What money no longer spent is worth: the return it had to reach to pay back."""
+    return (plan.hurdle or 0.0) * (sum(i.current for i in plan.items) - spend_now)
+
+
 def realised_gain(plan: Plan, true_leads, worth=planner_value) -> float:
-    """Value a day the plan really adds. `true_leads(item, spend)` is leads a day."""
-    return sum(worth(i) * (true_leads(i, i.planned) - true_leads(i, i.current)) for i in plan.items)
+    """Value a day the plan really adds. `true_leads(item, spend)` is leads a day.
+
+    Money the plan frees and keeps counts at the hurdle: a euro saved is
+    worth the value a euro had to bring to pay back in time.
+    """
+    return sum(
+        worth(i) * (true_leads(i, i.planned) - true_leads(i, i.current)) for i in plan.items
+    ) + _credit(plan, sum(i.planned for i in plan.items))
 
 
 def true_value(plan: Plan, true_leads, worth=planner_value) -> float:
@@ -60,8 +71,9 @@ def best_within_bounds(
 ) -> float:
     """Gain of the best plan allowed the same step, bounds and fixed campaigns.
 
-    Moves a small amount at a time from the campaign that loses least by it
-    to the one that gains most, until nothing improves.
+    A small amount at a time: from the campaign that loses least to the one
+    that gains most, or, when the plan may keep money, out of a campaign
+    that does not earn the hurdle. Until nothing improves.
     """
     step = config["plan"]["step"]
     spend = {i.key: i.current for i in plan.items}
@@ -73,6 +85,7 @@ def best_within_bounds(
             floor[i.key] = min(i.current, max(i.current * (1 - step), i.low))
             ceiling[i.key] = max(i.current, min(i.current * (1 + step), i.high))
     unit = plan.budget / 1000
+    hurdle = plan.hurdle
 
     def change(i: Item, by: float) -> float:
         """Value a day gained (or lost) by moving the campaign's spend by `by`."""
@@ -80,20 +93,28 @@ def best_within_bounds(
 
     # Measured on the leads themselves, not on the slope: a campaign at its
     # ceiling has a slope of zero on one side only.
-    for _ in range(2000):
+    for _ in range(3000):
         givers = [i for i in plan.items if spend[i.key] - unit >= floor[i.key]]
         takers = [i for i in plan.items if spend[i.key] + unit <= ceiling[i.key]]
-        if not givers or not takers:
+        giver = max(givers, key=lambda i: change(i, -unit)) if givers else None
+        others = [i for i in takers if i is not giver]
+        taker = max(others, key=lambda i: change(i, unit)) if others else None
+        options = []
+        if giver and taker:
+            options.append((change(taker, unit) + change(giver, -unit), giver, taker))
+        if giver and hurdle is not None:
+            options.append((change(giver, -unit) + hurdle * unit, giver, None))
+        if not options:
             break
-        giver = max(givers, key=lambda i: change(i, -unit))
-        taker = max((i for i in takers if i is not giver), key=lambda i: change(i, unit))
-        if change(taker, unit) + change(giver, -unit) <= 1e-12:
+        gain, giver, taker = max(options, key=lambda o: o[0])
+        if gain <= 1e-12:
             break
         spend[giver.key] -= unit
-        spend[taker.key] += unit
+        if taker:
+            spend[taker.key] += unit
     return sum(
         worth(i) * (true_leads(i, spend[i.key]) - true_leads(i, i.current)) for i in plan.items
-    )
+    ) + _credit(plan, sum(spend.values()))
 
 
 def naive_gain(
@@ -129,11 +150,11 @@ def naive_gain(
 def moves_in_the_right_direction(
     plan: Plan, true_next_euro, worth=planner_value
 ) -> tuple[int, int]:
-    """Of the campaigns the plan moves, how many truly sit on that side of the rest."""
+    """Of the campaigns the plan moves, how many truly sit on that side of its yardstick."""
     movable = [i for i in plan.items if not i.fixed]
-    reference = sum(worth(i) * true_next_euro(i, i.current) * i.current for i in movable) / sum(
-        i.current for i in movable
-    )
+    reference = plan.hurdle or sum(
+        worth(i) * true_next_euro(i, i.current) * i.current for i in movable
+    ) / sum(i.current for i in movable)
     moved = [i for i in plan.items if i.planned != i.current]
     right = sum(
         (worth(i) * true_next_euro(i, i.current) > reference) == (i.decision == "increase")

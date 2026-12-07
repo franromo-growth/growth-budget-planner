@@ -34,15 +34,16 @@ def channel(name: str) -> str:
 
 
 def eur(amount: float, digits: int = 0) -> str:
-    return f"{amount:,.{digits}f} €"
+    sign = "-" if amount < 0 else ""
+    return f"{sign}€{abs(amount):,.{digits}f}"
 
 
 def pct(share: float, digits: int = 0) -> str:
-    return f"{100 * share:.{digits}f} %"
+    return f"{100 * share:.{digits}f}%"
 
 
 def signed(share: float, digits: int = 1) -> str:
-    return f"{100 * share:+.{digits}f} %"
+    return f"{100 * share:+.{digits}f}%"
 
 
 def table(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -54,8 +55,12 @@ def table(header: list[str], rows: list[list[str]]) -> list[str]:
     ]
 
 
-def channel_rows(plan) -> list[dict]:
-    """Spend-weighted average and next-euro return of each channel."""
+def channel_rows(plan, held: dict | None = None) -> list[dict]:
+    """Spend-weighted average and next-euro return of each channel.
+
+    `held` are the channels whose spend is set by demand: a next-euro return
+    read off their curve would mean nothing, so the report does not print it.
+    """
     out = {}
     for i in plan.items:
         row = out.setdefault(i.channel, dict(spend=0.0, average=0.0, next=0.0, campaigns=0))
@@ -73,9 +78,28 @@ def channel_rows(plan) -> list[dict]:
                 campaigns=row["campaigns"],
                 average=row["average"] / row["spend"],
                 next=row["next"] / row["spend"],
+                held=name in (held or {}),
             )
         )
     return sorted(rows, key=lambda r: -r["average"])
+
+
+def _effect(plan, config: dict) -> str:
+    """The expected effect of the plan, in one or two sentences."""
+    net = (
+        f"{signed(plan.gain / plan.value_now)} ({signed(plan.gain_low / plan.value_now)} to "
+        f"{signed(plan.gain_high / plan.value_now)}), about {eur(plan.gain * 365)} a year"
+    )
+    if plan.hurdle is None or plan.kept <= 0:
+        return f"- Expected effect with the same total spend: {net} of attributed contract value."
+    return (
+        f"- Expected effect: {signed(plan.value_change / plan.value_now)} attributed contract "
+        f"value for {pct(plan.kept / plan.budget, 1)} less spend. Each euro kept was "
+        f"returning {eur(-plan.value_change / plan.kept, 2)}, against the "
+        f"{eur(plan.hurdle, 2)} a euro needs to pay back in "
+        f"{config['payback']['max_months']} months. Counting the money kept at that rate, "
+        f"the net gain is {net}."
+    )
 
 
 def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
@@ -87,15 +111,23 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"{sum(i.planned > i.current for i in moved)} up and "
         f"{sum(i.planned < i.current for i in moved)} down. "
         + (
-            f"{held} more should go down and already sit at the lowest spend seen. "
+            f"{held} more should go down and are already at the lowest spend seen. "
             if (
                 held := sum(i.decision == "decrease" and i.planned == i.current for i in plan.items)
             )
             else ""
         )
         + f"{count['no evidence']} show no evidence either way and {count['fixed']} are not "
-        f"moved on principle. {eur(plan.moved)} a day changes hands, "
-        f"{pct(plan.moved / plan.budget, 1)} of the budget.",
+        "moved on principle. "
+        + (
+            f"{eur(plan.moved + plan.kept)} a day is freed, "
+            f"{pct((plan.moved + plan.kept) / plan.budget, 1)} of the budget: "
+            f"{eur(plan.moved)} is re-spent and {eur(plan.kept)} is kept, "
+            f"{eur(plan.kept * 365)} a year."
+            if plan.hurdle is not None
+            else f"{eur(plan.moved)} a day changes hands, "
+            f"{pct(plan.moved / plan.budget, 1)} of the budget."
+        ),
         *(
             [
                 f"- {count['blocked']} more have the return to deserve a rise and no room to "
@@ -110,11 +142,8 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
             if count["blocked"]
             else []
         ),
-        f"- Expected effect with the same total spend: {signed(plan.gain / plan.value_now)} "
-        f"attributed contract value ({signed(plan.gain_low / plan.value_now)} to "
-        f"{signed(plan.gain_high / plan.value_now)}), about {eur(plan.gain * 365)} a year. "
-        "It is a small gain, and an upper figure: scored against the truth the plan delivers "
-        "less than it expects (section 8).",
+        _effect(plan, config)
+        + " It is an optimistic estimate: section 8 scores it against the truth.",
     ]
     fixed = set(config["plan"]["fixed_channels"])
     movable = [r for r in by_channel if r["channel"] not in fixed]
@@ -164,7 +193,7 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         )
         + (
             f" It fails with {pct(-smallest['change'])} less budget too, so by this test the "
-            "budget is too large at the margin, not only at its limit. "
+            "budget is too large at the margin, and no channel clearly passes on its own. "
             + (
                 f"{', '.join(failing)} "
                 f"{'does' if len(failing) == 1 else 'do'} not pay back in time even on the "
@@ -179,19 +208,19 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
     up = next((w for w in result["watch"] if w["decision"] == "increase"), None)
     if up:
         lines.append(
-            f"- The moves are too small to judge quickly: the extra leads need about "
-            f"{up['weeks_to_be_sure']:.0f} weeks for a reliable read. Section 6 says what to "
-            "watch meanwhile and what would undo them."
+            "- The moves cannot be judged by lead counts: a step is smaller than the "
+            "week-to-week noise. Section 6 says what to watch instead, and proposes three "
+            "tests that would settle more, sooner."
         )
     truth = result["truth"]
     if truth:
         full = truth["full"]
         lines.append(
             f"- Scored against the true curves and the true value of a lead, the plan delivers "
-            f"{signed(full['realised'], 2)} and moves {full['right']} of {full['moved']} "
-            f"campaigns in the right direction. Sorting campaigns by average return delivers "
-            f"{signed(full['naive'], 2)}. Section 8 says what the curves add and what they do "
-            "not."
+            f"a net gain of {signed(full['realised'], 2)} and moves {full['right']} of "
+            f"{full['moved']} campaigns in the right direction. Sorting campaigns by average "
+            f"return and holding the total fixed delivers {signed(full['naive'], 2)}. Section "
+            "8 says where the difference comes from, and what the curves do not add."
         )
     return lines
 
@@ -274,7 +303,7 @@ def _brand_section(result: dict) -> list[str]:
                 "Measured in",
                 "The campaign would have brought",
                 "Arrived without it, above the usual",
-                "Share that arrived anyway (80 % range)",
+                "Share that arrived anyway (80% range)",
             ],
             rows,
         ),
@@ -284,8 +313,12 @@ def _brand_section(result: dict) -> list[str]:
         f"credited with, and {pct(max(kept, 0.0))} on the central estimate. If its leads behave "
         f"as its clicks did, "
         f"its return is {eur(average * max(kept, 0.0), 2)} per euro (up to "
-        f"{eur(average * max(kept_high, 0.0), 2)}), against {eur(plan.reference, 2)} for the "
-        "next euro of the rest of the budget.",
+        f"{eur(average * max(kept_high, 0.0), 2)}), against {eur(plan.reference, 2)} for "
+        + (
+            "a euro that pays back in time."
+            if plan.hurdle is not None
+            else "the next euro of the rest of the budget."
+        ),
         "- **In leads the test cannot say.** A few dozen brand leads in one market are lost in "
         "the weekly noise of the leads with no paid source, as the range shows. A longer "
         "holdout, or a second market, would be needed to read it in leads.",
@@ -305,53 +338,104 @@ def _brand_section(result: dict) -> list[str]:
 
 
 def _payback_by_channel(result: dict) -> list[str]:
-    limit = result["config"]["payback"]["max_months"]
+    config = result["config"]["payback"]
+    limit = config["max_months"]
     rows = result["payback_by_channel"]
+    truth = (result["truth"] or {}).get("channel_next_euro")
+    wait = result["data"].median_days_to_win / 30.4
+
+    def true_months(name: str) -> str:
+        return f"{wait + 12 / (truth[name] * config['gross_margin']):.0f} months"
+
     out = [
         "Scaling every campaign alike hides where the answer comes from. The same test "
-        "channel by channel, at the current spend:",
+        "channel by channel, at the current spend. The verdict is yes or no only when the "
+        "whole 80% range lies on one side of the limit:",
         "",
         *table(
             [
                 "Channel",
                 "Spend a day",
                 "Average euro pays back in",
-                "Next euro pays back in",
+                "Next euro pays back in (80% range)",
                 f"Next euro inside {limit} months",
+                *(["In truth"] if truth else []),
             ],
             [
                 [
                     channel(r["channel"]),
                     eur(r["spend"]),
                     f"{r['average_months']:.0f} months",
-                    f"{r['months']:.0f} months",
-                    "Yes" if r["pays_back"] else "No",
+                    f"{r['months']:.0f} months ({r['months_low']:.0f} to {r['months_high']:.0f})",
+                    r["verdict"],
+                    *([true_months(r["channel"])] if truth else []),
                 ]
                 for r in rows
             ],
         ),
     ]
+    if truth:
+        out += [
+            "The last column is scored against the true curves and the true value of a lead, "
+            "which the planner never reads.",
+            "",
+        ]
     total = sum(r["spend"] for r in rows)
-    passing = [r for r in rows if r["pays_back"]]
+    passing = [r for r in rows if r["verdict"] == "Yes"]
+    open_ = [r for r in rows if r["verdict"] == "Not established"]
     failing = [r for r in rows if not r["average_pays_back"]]
     conclusion = (
-        f"{len(passing)} of {len(rows)} channels "
-        f"{'passes' if len(passing) == 1 else 'pass'} at the margin, with "
-        f"{pct(sum(r['spend'] for r in passing) / total)} of this budget."
+        f"{len(passing)} of {len(rows)} channels clearly "
+        f"{'passes' if len(passing) == 1 else 'pass'} at the margin."
     )
+    flag = result["config"]["plan"]["follows_demand"]
+    for r in open_:
+        if not r["pays_back"]:
+            continue
+        conclusion += (
+            f" {channel(r['channel'])}, {pct(r['spend'] / total)} of this budget, passes on "
+            "its central estimate, with a range that crosses the limit"
+            + (
+                " and on the curve this report trusts least (section 2)"
+                if result["plan"].demand.get(r["channel"], (0, 0))[1] > flag
+                else ""
+            )
+            + ". The move proposed in section 6 is the way to settle it."
+        )
+    short = [channel(r["channel"]) for r in open_ if not r["pays_back"]]
+    if short:
+        conclusion += (
+            f" {', '.join(short)} fail{'s' if len(short) == 1 else ''} on the central "
+            "estimate, with a range that reaches the limit."
+        )
+    if truth:
+        limit_return = 12 / ((limit - wait) * config["gross_margin"])
+        truly = [channel(n) for n, v in truth.items() if v >= limit_return]
+        conclusion += " In truth " + (
+            f"{', '.join(truly)} pass{'es' if len(truly) == 1 else ''}."
+            if truly
+            else "none passes."
+        )
     for r in failing:
         conclusion += (
-            f" {channel(r['channel'])}, {pct(r['spend'] / total)} of it, does not pay back in "
-            f"{limit} months even on its average euro."
+            f" {channel(r['channel'])}, {pct(r['spend'] / total)} of this budget, does not pay "
+            f"back in {limit} months even on its average euro."
         )
     out += [
         conclusion,
         "",
-        "What follows, stated plainly. The plan in section 4 keeps the total fixed, so it "
-        "moves money from campaigns that fail this test badly to campaigns that fail it less "
-        "or pass it. That is the right direction and not the whole answer. By this test the "
-        "budget is too large at the margin: money freed from a channel that does not pay "
-        "back should only be re-spent where the next euro does, and otherwise kept."
+        "What follows, stated plainly. By this test the budget is too large at the margin. "
+        + (
+            "The plan in section 4 applies the same test campaign by campaign: it lowers the "
+            "ones whose next euro does not pay back, raises only the ones whose next euro does "
+            "and that have room, and keeps the difference. One step at a time, so it says "
+            "where the cut starts and not where it ends."
+            if result["plan"].hurdle is not None
+            else "The plan in section 4 keeps the total fixed, so it moves money from "
+            "campaigns that fail this test badly to campaigns that fail it less. Money freed "
+            "from a channel that does not pay back should only be re-spent where the next "
+            "euro does, and otherwise kept."
+        )
         + (
             " And a channel that fails on its average euro is a decision for the business, "
             "not for a reallocation step: cut it, or defend it with evidence that a last-click "
@@ -412,8 +496,8 @@ def _tests_section(result: dict) -> list[str]:
                     f"The channel's elasticity. Leads should go from {t['leads_before']:.1f} "
                     f"to {t['leads_after']:.1f} a week, which takes about "
                     f"{t['weeks_to_be_sure']:.0f} weeks to read against the other markets",
-                    f"{eur(t['stake'])} a year that the plan adds to the channel on a curve "
-                    "it flags as unreliable",
+                    f"{eur(t['stake'])} a year of spend in the channel, whose payback "
+                    "verdict rests on that curve",
                 ]
             )
     out += table(["Test", "What to do", "What it settles", "What is at stake"], rows)
@@ -452,7 +536,7 @@ def _headroom_notes(data, config: dict) -> list[str]:
     ]
 
 
-def _plan_rows(plan, tested: set) -> list[list[str]]:
+def _plan_rows(plan, tested: set, held: dict) -> list[list[str]]:
     order = {
         "increase": 0,
         "blocked": 1,
@@ -472,8 +556,11 @@ def _plan_rows(plan, tested: set) -> list[list[str]]:
             [
                 f"`{i.key}`",
                 eur(i.average_return, 2),
-                f"{eur(i.next_euro_return, 2)} ({i.next_euro_low:.2f} to {i.next_euro_high:.2f})",
-                pct(i.probability_above),
+                "Not read"
+                if i.channel in held
+                else f"{eur(i.next_euro_return, 2)} "
+                f"({i.next_euro_low:.2f} to {i.next_euro_high:.2f})",
+                "" if i.channel in held else pct(i.probability_above),
                 DECISION[i.decision]
                 + (", as a test" if i.decision == "increase" and i.channel in tested else ""),
                 change,
@@ -504,7 +591,7 @@ def _planted(result: dict) -> list[str]:
         "the cost was changed, and what the plan does with them:",
         "",
         *table(
-            ["Campaign", "Planted cost of a lead", "Plan", "True next euro against the rest"],
+            ["Campaign", "Planted cost of a lead", "Plan", "True next euro against the bar"],
             [
                 [
                     f"`{row['key']}`",
@@ -618,6 +705,7 @@ def _elasticity_note(plan, truth: dict, config: dict) -> list[str]:
 def _truth_section(result: dict) -> list[str]:
     plan, truth, config = result["plan"], result["truth"], result["config"]
     alone, full = truth["curves_only"], truth["full"]
+    score_header = "Net gain" if plan.hurdle is not None else "With the same total spend"
     out = [
         "## 8. Checked against the truth, and where the method breaks",
         "",
@@ -629,7 +717,7 @@ def _truth_section(result: dict) -> list[str]:
             [
                 "Channel",
                 "Elasticity estimated",
-                "80 % range",
+                "80% range",
                 "True elasticity",
                 "Leads follow demand, estimated",
                 "True",
@@ -661,10 +749,18 @@ def _truth_section(result: dict) -> list[str]:
         "lead as right. Then on everything, with the true value of a lead, counting for brand "
         "search and retargeting only the leads that would be lost without the campaign. In "
         "both, no campaign can spend past its true ceiling: the searches or the audience run "
-        "out.",
+        "out."
+        + (
+            " The figures are net gains, as in section 4: the value added or given up, plus "
+            f"the money no longer spent counted at {eur(plan.hurdle, 2)} per euro. The "
+            "shortcut holds the total fixed, so it cannot stop spending where money does "
+            "not pay back."
+            if plan.hurdle is not None
+            else ""
+        ),
         "",
         *table(
-            ["With the same total spend", "Curves alone", "Curves and lead values"],
+            [score_header, "Curves alone", "Curves and lead values"],
             [
                 ["What the plan expects", signed(truth["predicted"], 2), ""],
                 [
@@ -707,6 +803,16 @@ def _truth_section(result: dict) -> list[str]:
             "hold up; the value of a lead by channel is where the error is, as the second "
             "table shows."
         )
+    if plan.hurdle is not None and full["naive"] < 0.9 * full["realised"]:
+        notes.append(
+            "- **The plan is ahead of the shortcut, and not because it ranks better.** Inside "
+            "a channel the next euro ranks campaigns exactly as the average return does, and "
+            "between channels the elasticities are too uncertain to reorder them well. The "
+            "difference is the bar. The shortcut asks which campaign is better than another "
+            "and moves money between them. The plan asks whether a euro pays back, and stops "
+            "spending the ones that do not. That question needs a next-euro return, which is "
+            "what the curves are for."
+        )
     if full["naive"] >= 0.9 * full["realised"]:
         notes.append(
             "- **The shortcut does as well as the curves, and that is no accident.** Inside "
@@ -747,7 +853,7 @@ def _truth_section(result: dict) -> list[str]:
             "random numbers, planned and scored the same way, on average:",
             "",
             *table(
-                ["With the same total spend", "Curves alone", "Curves and lead values"],
+                [score_header, "Curves alone", "Curves and lead values"],
                 [
                     ["What the plan expects", signed(mean(lambda v: v["predicted"]), 2), ""],
                     *(
@@ -832,7 +938,7 @@ def render(result: dict) -> str:
         for name, (_, follows) in plan.demand.items()
         if follows > settings["follows_demand"] and name not in settings["fixed_channels"]
     }
-    by_channel = channel_rows(plan)
+    by_channel = channel_rows(plan, config["plan"]["fixed_channels"])
     weeks = max(len(c.weeks) for c in data.campaigns.values())
     out = [
         "# Tallybrook: where the next euro should go",
@@ -864,14 +970,19 @@ def render(result: dict) -> str:
                     str(r["campaigns"]),
                     eur(r["spend"]),
                     eur(r["average"], 2),
-                    eur(r["next"], 2),
+                    "Not read" if r["held"] else eur(r["next"], 2),
                 ]
                 for r in by_channel
             ],
         ),
+        "“Not read”: the spend of brand search and retargeting is set by how many people "
+        "search for the brand or visit the site, not by the budget. One more euro there "
+        "would mostly not be spent, so a next-euro return read off their curve would mean "
+        "nothing. Section 9 asks the question that does apply to them.",
+        "",
         "## 2. How leads respond to spend",
         "",
-        "For each channel, the elasticity: the percentage of extra leads that 1 % more spend "
+        "For each channel, the elasticity: the percentage of extra leads that 1% more spend "
         "brings. At 1 the channel scales in proportion; near 0 it is saturated. One elasticity "
         "is shared by a channel's markets, because single campaigns are too noisy to estimate "
         "their own.",
@@ -880,7 +991,7 @@ def render(result: dict) -> str:
             [
                 "Channel",
                 "Elasticity",
-                "80 % range",
+                "80% range",
                 "Campaigns behind it",
                 *(["Leads follow demand", "Spend follows demand"] if data.has_demand else []),
             ],
@@ -913,7 +1024,7 @@ def render(result: dict) -> str:
     )
     out += [
         f"One campaign as an example. Each dot is a week, the line is the curve and the band "
-        f"its 80 % range: `{example.key}`.",
+        f"its 80% range: `{example.key}`.",
         "",
         "![Response curve](response_curve.svg)",
         "",
@@ -954,26 +1065,39 @@ def render(result: dict) -> str:
         "",
         "## 4. The plan",
         "",
-        f"A campaign moves only if the probability that its next euro beats the next euro of "
-        f"the movable budget as a whole ({eur(plan.reference, 2)}) is at least "
-        f"{pct(settings['evidence'])}, or at most {pct(1 - settings['evidence'])}. A campaign "
+        (
+            "The bar is the return a euro needs to pay back within "
+            f"{config['payback']['max_months']} months: {eur(plan.reference, 2)} of contract "
+            "value per euro (section 5 explains the sum). A campaign moves only if the "
+            "probability that its next euro clears that bar is at least "
+            if plan.hurdle is not None
+            else "A campaign moves only if the probability that its next euro beats the next "
+            f"euro of the movable budget as a whole ({eur(plan.reference, 2)}) is at least "
+        )
+        + f"{pct(settings['evidence'])}, or at most {pct(1 - settings['evidence'])}. A campaign "
         f"within {100 * settings['borderline']:.0f} points of either threshold is marked "
         "borderline and left alone: another set of draws could put it on the other side. A "
         f"move is one step of {pct(settings['step'])}, kept inside the spend the campaign has "
-        "actually seen. Total spend does not change.",
+        "actually seen. "
+        + (
+            "Every campaign below the bar gives its step. The campaigns above it take what "
+            "they have room for, and the rest is kept: the total can fall and never rises."
+            if plan.hurdle is not None
+            else "Total spend does not change."
+        ),
         "",
         *_headroom_notes(data, config),
         *table(
             [
                 "Campaign",
                 "Average euro",
-                "Next euro (80 % range)",
-                "Chance it beats the rest",
+                "Next euro (80% range)",
+                "Chance it clears the bar",
                 "Decision",
                 "Spend a day",
                 "What its platform reports",
             ],
-            _plan_rows(plan, flagged_channels),
+            _plan_rows(plan, flagged_channels, settings["fixed_channels"]),
         ),
     ]
     if any(i.decision == "increase" and i.channel in flagged_channels for i in plan.items):
@@ -994,24 +1118,34 @@ def render(result: dict) -> str:
         ]
     reasons = sorted({i.fixed for i in plan.items if i.fixed})
     out += ["Not moved:", "", *(f"- {reason.capitalize()}." for reason in reasons), ""]
+    payback = config["payback"]
+    for i in plan.items:
+        if i.fixed and i.channel not in settings["fixed_channels"] and i.current > 0:
+            months = data.median_days_to_win / 30.4 + 12 / (
+                i.average_return * payback["gross_margin"]
+            )
+            out += [
+                f"`{i.key}` is too small for a curve and large enough for a decision. It "
+                f"spends {eur(i.current)} a day, {eur(i.current * 365)} a year, for under one "
+                f"lead a week. Its average euro returns {eur(i.average_return, 2)}, which takes "
+                f"{months:.0f} months to pay back against a limit of {payback['max_months']}. "
+                "The plan does not move it. Someone should decide whether it stays.",
+                "",
+            ]
     out += [
-        f"Expected effect: {signed(plan.gain / plan.value_now)} attributed value "
-        f"({signed(plan.gain_low / plan.value_now)} to {signed(plan.gain_high / plan.value_now)}"
-        f"), {eur(plan.gain * 365)} a year. Read it as an upper figure. The range covers the "
+        _effect(plan, config)[2:] + " Read it as an optimistic estimate. The range covers the "
         "curves, the value of a lead and the channel ratio, but it is computed on the same "
         "data that picked the campaigns, so luck in the picking is counted as gain. It does "
         "not cover attribution, or a curve of another shape. Section 8 measures how much the "
         "plan delivers of what it expects.",
         "",
-        "How large this lever is depends on the account: how far apart the campaigns' "
-        "next-euro returns are, how much of the budget sits in the weak ones, and how far a "
-        f"step may go. Here one step moves {pct(plan.moved / plan.budget, 1)} of the budget "
-        f"between campaigns whose next euro returns from "
+        "How large this lever is depends on the account: how far the campaigns' next-euro "
+        "returns are from the bar, how much of the budget is in the weak ones, and how far a "
+        f"step may go. Here the next euro returns from "
         f"{eur(min(i.next_euro_return for i in plan.items if not i.fixed), 2)} to "
         f"{eur(max(i.next_euro_return for i in plan.items if not i.fixed), 2)}. Weigh the "
         "result against the other levers: what signal the bidder receives, whether "
-        "conversions arrive, whether the total budget pays back (section 5), and whether the "
-        "channels cause the sales they are credited with.",
+        "conversions arrive, and whether the channels cause the sales they are credited with.",
         "",
         "The same plan as a file: `plan.csv`.",
         "",
@@ -1032,7 +1166,7 @@ def render(result: dict) -> str:
                 "Budget without brand and retargeting",
                 "A day",
                 "Average euro pays back in",
-                "Next euro pays back in (80 % range)",
+                "Next euro pays back in (80% range)",
                 f"Inside {config['payback']['max_months']} months",
                 "Budget outside observed spend",
             ],
@@ -1063,7 +1197,7 @@ def render(result: dict) -> str:
                 "Campaigns",
                 "Spend a day",
                 "Leads a week",
-                f"Leads expected in {watch_weeks} weeks (80 % range)",
+                f"Leads expected in {watch_weeks} weeks (80% range)",
                 "Weeks until the change may show",
                 "Weeks for a reliable read",
             ],
@@ -1088,32 +1222,42 @@ def render(result: dict) -> str:
             "is as likely to be seen as missed, the second the wait after which it is seen four "
             "times out of five.",
         ]
-        if up:
-            out.append(
-                f"- **Undo the increase** if, after {up['weeks_to_be_sure']:.0f} weeks, the "
-                "raised campaigns have not gained on the campaigns of the same channels that "
-                "were left alone. Compare with them, or with what the curve expects for those "
-                "weeks given the demand index, and not with the "
-                f"{up['leads_per_week_before']:.1f} leads a week of before: a raw before and "
-                "after would fail a good move made just ahead of a quiet season. Earlier than "
-                "that, a bad stretch proves nothing."
-            )
+        down = next((w for w in result["watch"] if w["decision"] == "decrease"), None)
+        compare = (
+            "Compare with the campaigns of the same channels that were left alone, or with what "
+            "the curve expects for those weeks given the demand index, and not with the plain "
+            "count of before: a raw before and after misreads any move made just ahead of a "
+            "quiet season."
+        )
+        for w, name in ((down, "cuts"), (up, "increase")):
+            if not w:
+                continue
+            change = abs(w["leads_per_week_after"] - w["leads_per_week_before"])
+            if w["weeks_to_be_sure"] > 104:
+                out.append(
+                    f"- **The {name} cannot be judged by leads at all.** About {change:.1f} "
+                    f"leads a week is at stake, and {w['weeks_to_be_sure']:.0f} weeks is longer "
+                    "than anyone will wait. Judge it by whether the money went where the plan "
+                    "said."
+                )
+            elif name == "cuts":
+                out.append(
+                    f"- **Undo the cuts** if, after {w['weeks_to_be_sure']:.0f} weeks, the "
+                    f"lowered campaigns have lost clearly more than the {change:.1f} leads a "
+                    f"week the curves expect. Then the curves were too flat. {compare} Earlier "
+                    "than that, a bad stretch proves nothing."
+                )
+            else:
+                out.append(
+                    f"- **Undo the increase** if, after {w['weeks_to_be_sure']:.0f} weeks, the "
+                    f"raised campaigns have not gained. {compare}"
+                )
         out += [
-            "- **Check that the money was spent.** A campaign on a target cost or target return "
+            "- **Check that the money moved.** A campaign on a target cost or target return "
             "may not spend a higher budget, and a search campaign that already shows for nearly "
             "every search cannot. If spend does not follow the budget, the budget was not the "
-            "lever.",
-            *(
-                [
-                    f"- **The lowered campaigns cannot be judged by their leads at all.** "
-                    f"{slow['weeks_to_be_sure']:.0f} weeks is longer than anyone will wait. "
-                    "They lose about one lead a week between them; what the move does there "
-                    "is free money, and it is judged by where that money went."
-                ]
-                if (slow := next((w for w in result["watch"] if w["decision"] == "decrease"), None))
-                and slow["weeks_to_be_sure"] > 104
-                else []
-            ),
+            "lever. And money that is freed has to be kept: if it drifts back into other "
+            "campaigns, the plan was not carried out.",
             "- **Take the next step only after rerunning this report** with the new weeks in.",
             "",
         ]
@@ -1134,6 +1278,7 @@ def render(result: dict) -> str:
         cell[0] += sum(w.platform_leads for w in c.weeks)
         cell[1] += sum(w.leads for w in c.weeks)
     other = {r["channel"]: r for r in channel_rows(result["by_platform"])}
+    read = [r for r in by_channel if not r["held"]]
     out += table(
         ["Channel", "Leads reported", "Leads in the CRM", "Next euro, reported", "Next euro, CRM"],
         [
@@ -1141,15 +1286,15 @@ def render(result: dict) -> str:
                 r["label"],
                 f"{counts[r['channel']][0]:,}",
                 f"{counts[r['channel']][1]:,}",
-                eur(other[r["channel"]]["next"], 2),
-                eur(r["next"], 2),
+                "Not read" if r["held"] else eur(other[r["channel"]]["next"], 2),
+                "Not read" if r["held"] else eur(r["next"], 2),
             ]
             for r in by_channel
         ],
     )
     crm = {i.key: i.decision for i in plan.items}
     flipped = [i.key for i in result["by_platform"].items if i.decision != crm[i.key]]
-    most = max(by_channel, key=lambda r: counts[r["channel"]][0] / counts[r["channel"]][1])
+    most = max(read, key=lambda r: counts[r["channel"]][0] / counts[r["channel"]][1])
     over = counts[most["channel"]][0] / counts[most["channel"]][1] - 1
     out += [
         f"{most['label']} reports {pct(over)} more leads than the CRM holds, which lifts its "
@@ -1228,7 +1373,8 @@ def write(result: dict, out_dir: Path) -> None:
         key=lambda i: abs(i.planned - i.current),
         default=max(plan.items, key=lambda i: i.current),
     )
-    charts.write(plan, channel_rows(plan), example, out_dir)
+    held = result["config"]["plan"]["fixed_channels"]
+    charts.write(plan, channel_rows(plan, held), example, out_dir)
     with (out_dir / "plan.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(
@@ -1241,14 +1387,17 @@ def write(result: dict, out_dir: Path) -> None:
                 "what_holds_it_back",
                 "current_daily_spend_eur",
                 "planned_daily_spend_eur",
+                "daily_spend_freed_eur",
                 "average_return",
                 "next_euro_return",
                 "next_euro_low",
                 "next_euro_high",
-                "probability_above_rest",
+                "probability_above_bar",
             ]
         )
         for i in plan.items:
+            # No next-euro figures where spend is set by demand, as in the report.
+            read = i.channel not in held
             writer.writerow(
                 [
                     i.key,
@@ -1259,10 +1408,11 @@ def write(result: dict, out_dir: Path) -> None:
                     headroom.BRAKES.get(i.brake, ""),
                     f"{i.current:.2f}",
                     f"{i.planned:.2f}",
+                    f"{max(i.current - i.planned, 0.0):.2f}",
                     f"{i.average_return:.3f}",
-                    f"{i.next_euro_return:.3f}",
-                    f"{i.next_euro_low:.3f}",
-                    f"{i.next_euro_high:.3f}",
-                    f"{i.probability_above:.3f}",
+                    f"{i.next_euro_return:.3f}" if read else "",
+                    f"{i.next_euro_low:.3f}" if read else "",
+                    f"{i.next_euro_high:.3f}" if read else "",
+                    f"{i.probability_above:.3f}" if read else "",
                 ]
             )

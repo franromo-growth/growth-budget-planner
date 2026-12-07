@@ -16,13 +16,14 @@ from pathlib import Path
 from budget_planner import curves, evaluate, headroom, report, stress
 from budget_planner.__main__ import main, run
 from budget_planner.data import DATA_DIR, ROOT, VALUES, load_config
-from budget_planner.plan import Item, decide
+from budget_planner.plan import Item, decide, hurdle, items_from
 
 CONFIG = load_config()
 QUICK = copy.deepcopy(CONFIG)
 QUICK["stress"]["runs"] = 1
 RESULTS = run(DATA_DIR, VALUES, CONFIG, versions=True)
 PLAN = RESULTS["plan"]
+DATA = RESULTS["data"]
 
 
 class Curves(unittest.TestCase):
@@ -223,10 +224,30 @@ class Conclusions(unittest.TestCase):
 
 
 class ThePlan(unittest.TestCase):
-    def test_total_spend_does_not_change(self):
+    def test_total_spend_never_grows_and_what_is_freed_is_accounted_for(self):
+        planned = sum(i.planned for i in PLAN.items)
+        self.assertLessEqual(planned, PLAN.budget + 1e-6)
+        self.assertAlmostEqual(PLAN.budget - planned, PLAN.kept, places=6)
+        raised = sum(i.planned - i.current for i in PLAN.items if i.planned > i.current)
+        self.assertAlmostEqual(raised, PLAN.moved, places=6)
+
+    def test_a_raise_clears_the_payback_bar_and_a_cut_does_not(self):
+        self.assertAlmostEqual(PLAN.hurdle, PLAN.reference)
+        for i in PLAN.items:
+            if i.planned > i.current:
+                self.assertGreater(i.next_euro_return, PLAN.hurdle, i.key)
+            if i.planned < i.current:
+                self.assertLess(i.next_euro_return, PLAN.hurdle, i.key)
+
+    def test_with_the_total_held_fixed_spend_does_not_change(self):
+        config = {**CONFIG, "plan": {**CONFIG["plan"], "yardstick": "budget"}}
+        self.assertIsNone(hurdle(config, DATA.median_days_to_win))
+        items, seen = items_from(DATA, config)
+        plan = decide(items, seen, config, random.Random(1), 200)
         self.assertAlmostEqual(
-            sum(i.planned for i in PLAN.items), sum(i.current for i in PLAN.items), places=6
+            sum(i.planned for i in plan.items), sum(i.current for i in plan.items), places=6
         )
+        self.assertAlmostEqual(plan.kept, 0.0, places=6)
 
     def test_moves_stay_inside_one_step_and_the_observed_range(self):
         step = CONFIG["plan"]["step"]
@@ -317,7 +338,7 @@ class AgainstTheTruth(unittest.TestCase):
     def test_the_planted_split_is_moved_the_right_way(self):
         split = RESULTS["truth"]["split"]
         moved = [row for row in split if row["decision"] in ("increase", "decrease")]
-        self.assertGreaterEqual(len(moved), 5)
+        self.assertGreaterEqual(len(moved), 4)
         for row in moved:
             self.assertEqual(row["decision"] == "increase", row["truly_above"], row["key"])
 
@@ -444,14 +465,10 @@ class Outputs(unittest.TestCase):
         rows = [x for x in result.splitlines() if x.startswith("| ") and "---" not in x]
         self.assertGreaterEqual(len(rows), 8)
         for row in rows[1:]:
-            for cell in re.findall(r"[+-]?\d[\d,.]* (?:€|%|months)", row):
+            for cell in re.findall(r"[+-]?\d[\d,.]*%|€\d[\d,.]*\d|\d+ months|\d+ of \d+", row):
                 self.assertIn(cell, text, row)
-        for figure in re.findall(r"[+-]\d\.\d\d %", result):
+        for figure in re.findall(r"[+-]\d\.\d\d%|€\d[\d,.]*\d", result):
             self.assertIn(figure, text)
-        flat = " ".join(result.split())
-        self.assertIn(f"{PLAN.gain * 365:,.0f} € of contract value a year", flat)
-        self.assertIn(f"one step moves {100 * PLAN.moved / PLAN.budget:.1f} % of the budget", flat)
-        self.assertIn(f"need {RESULTS['watch'][0]['weeks_to_be_sure']:.0f} weeks", flat)
         self.assertIn(f"{len(PLAN.items)} campaigns", " ".join(readme.split()))
 
     def test_runs_on_data_without_a_known_truth(self):

@@ -29,17 +29,17 @@ def reading(delivery: dict | None) -> str:
         return ""
     if delivery.get("impression_share") is not None:
         return (
-            f"impression share {100 * delivery['impression_share']:.0f} %, "
-            f"lost to budget {100 * delivery['lost_budget']:.0f} %, "
-            f"to rank {100 * delivery['lost_rank']:.0f} %"
+            f"impression share {100 * delivery['impression_share']:.0f}%, "
+            f"lost to budget {100 * delivery['lost_budget']:.0f}%, "
+            f"to rank {100 * delivery['lost_rank']:.0f}%"
         )
     if delivery.get("reached") is not None:
         return (
-            f"audience reached {100 * delivery['reached']:.0f} %, "
+            f"audience reached {100 * delivery['reached']:.0f}%, "
             f"frequency {delivery['frequency']:.1f} a week"
         )
     if delivery.get("budget_use") is not None:
-        return f"spends {min(100 * delivery['budget_use'], 100):.0f} % of its budget"
+        return f"spends {min(100 * delivery['budget_use'], 100):.0f}% of its budget"
     return ""
 
 

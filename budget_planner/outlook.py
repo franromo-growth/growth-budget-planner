@@ -68,7 +68,7 @@ def payback(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
 def watch(plan: Plan, config: dict) -> list[dict]:
     """What to expect after the moves, and how long it takes to see them.
 
-    Lead counts are small and a step is 15 %, so the change is slow to show.
+    Lead counts are small and a step is 15%, so the change is slow to show.
     For each group (campaigns raised, campaigns lowered) this gives the leads
     expected over the watch period with their range, and two waits: the weeks
     after which the change is as likely seen as missed, and the weeks after
@@ -121,14 +121,29 @@ def by_channel(plan: Plan, median_days_to_win: float, config: dict) -> list[dict
         spend = sum(i.current for i in items)
         average = sum(i.average_return * i.current for i in items) / spend
         next_euro = sum(i.next_euro_return * i.current for i in items) / spend
+        draws = [
+            sum(
+                v * Curve(a, b).next_euro(i.current) * i.current
+                for i in items
+                for a, b, v in [i.draws[d]]
+            )
+            / spend
+            for d in range(len(items[0].draws))
+        ]
+        low, high = months(quantile(draws, 0.9)), months(quantile(draws, 0.1))
+        limit = settings["max_months"]
         out.append(
             dict(
                 channel=channel,
                 spend=spend,
                 average_months=months(average),
                 months=months(next_euro),
-                average_pays_back=months(average) <= settings["max_months"],
-                pays_back=months(next_euro) <= settings["max_months"],
+                months_low=low,
+                months_high=high,
+                average_pays_back=months(average) <= limit,
+                pays_back=months(next_euro) <= limit,
+                # Yes or no only when the whole range sits on one side of the limit.
+                verdict="Yes" if high <= limit else "No" if low > limit else "Not established",
             )
         )
     return sorted(out, key=lambda r: r["months"])
@@ -191,7 +206,7 @@ def tests(plan: Plan, holdouts: list[dict], config: dict) -> list[dict]:
                 leads_before=before,
                 leads_after=after,
                 weeks_to_be_sure=2.1232**2 * (after + before) / (after - before) ** 2,
-                stake=365 * sum(max(0.0, i.planned - i.current) for i in group),
+                stake=365 * sum(i.current for i in group),
             )
         )
     return out
