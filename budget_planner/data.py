@@ -1,0 +1,167 @@
+"""Load the contract tables into what the planner needs: weeks and leads."""
+
+from __future__ import annotations
+
+import csv
+import tomllib
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from . import TIER_OF_BAND
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data" / "synthetic"
+VALUES = ROOT / "data" / "inputs" / "values.csv"
+CONFIG = ROOT / "config.toml"
+
+
+def load_config(path: Path = CONFIG) -> dict:
+    with path.open("rb") as f:
+        return tomllib.load(f)
+
+
+def _read(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def week_of(day: date) -> date:
+    return day - timedelta(days=day.weekday())
+
+
+@dataclass
+class Week:
+    start: date
+    spend: float  # mean euros a day
+    leads: int  # leads in the CRM created that week
+    platform_leads: int  # leads the platform tag reported that week
+
+
+@dataclass
+class Campaign:
+    campaign_id: str
+    name: str
+    market: str
+    platform: str
+    channel: str
+    weeks: list[Week] = field(default_factory=list)
+    current_spend: float = 0.0  # mean euros a day over the latest weeks
+    low: float = 0.0  # observed range of weekly spend, euros a day
+    high: float = 0.0
+    leads_per_week: float = 0.0
+    value_per_lead: float = 0.0  # before the channel ratio
+    value_spread: float = 0.0  # relative width of that value's range
+    mature_leads: int = 0
+    mature_expected_wins: float = 0.0
+    mature_wins: int = 0
+
+
+@dataclass
+class Dataset:
+    as_of: date
+    campaigns: dict[str, Campaign]
+    median_days_to_win: float
+
+
+def _percentile(sorted_values: list[float], q: float) -> float:
+    position = (len(sorted_values) - 1) * q / 100
+    low = int(position)
+    high = min(low + 1, len(sorted_values) - 1)
+    return sorted_values[low] + (sorted_values[high] - sorted_values[low]) * (position - low)
+
+
+def load_values(path: Path = VALUES) -> dict:
+    """Value of a lead by market, company size and email type.
+
+    This file is the output of crm-to-bidding: what a lead is expected to bring,
+    its range, and the chance that it becomes a customer.
+    """
+    out = {}
+    for r in _read(path):
+        if r["stage"] != "lead":
+            continue
+        value = float(r["value_eur"])
+        spread = (float(r["range_high_eur"]) - float(r["range_low_eur"])) / (2 * 1.2816 * value)
+        out[(r["market"], r["company_size"], r["email_type"])] = dict(
+            value=value, spread=spread, win_probability=float(r["win_probability"])
+        )
+    return out
+
+
+def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | None = None):
+    config = config or load_config()
+    values = load_values(values_path)
+    campaigns = {
+        r["campaign_id"]: Campaign(
+            r["campaign_id"], r["campaign_name"], r["market"], r["platform"], r["channel"]
+        )
+        for r in _read(data_dir / "campaigns.csv")
+    }
+    spend: dict[tuple, list] = {}
+    last_day = date.min
+    for r in _read(data_dir / "daily_performance.csv"):
+        day = date.fromisoformat(r["date"])
+        last_day = max(last_day, day)
+        cell = spend.setdefault((r["campaign_id"], week_of(day)), [0.0, 0])
+        cell[0] += float(r["cost_eur"])
+        cell[1] += 1
+    reported: dict[tuple, int] = {}
+    for r in _read(data_dir / "platform_conversions.csv"):
+        if r["conversion_action"] == "lead":
+            key = (r["campaign_id"], week_of(date.fromisoformat(r["date"])))
+            reported[key] = reported.get(key, 0) + int(r["conversions"])
+
+    won_at = {}
+    for r in _read(data_dir / "funnel_events.csv"):
+        if r["stage"] == "won":
+            won_at[r["lead_id"]] = datetime.fromisoformat(r["occurred_at"].replace("Z", ""))
+    leads_in_week: dict[tuple, int] = {}
+    sums: dict[str, list] = {}
+    days_to_win = []
+    mature_before = last_day - timedelta(days=config["data"]["mature_days"])
+    for r in _read(data_dir / "leads.csv"):
+        created = datetime.fromisoformat(r["created_at"].replace("Z", ""))
+        campaign = campaigns[r["campaign_id"]]
+        key = (campaign.campaign_id, week_of(created.date()))
+        leads_in_week[key] = leads_in_week.get(key, 0) + 1
+        tier = TIER_OF_BAND.get(r["company_size_band"], r["company_size_band"])
+        cell = values.get((r["market"], tier, r["email_type"]))
+        if cell is None:
+            continue
+        total = sums.setdefault(campaign.campaign_id, [0.0, 0.0, 0])
+        total[0] += cell["value"]
+        total[1] += cell["value"] * cell["spread"]
+        total[2] += 1
+        won = r["lead_id"] in won_at
+        if won:
+            days_to_win.append((won_at[r["lead_id"]] - created).days)
+        if created.date() <= mature_before:
+            campaign.mature_leads += 1
+            campaign.mature_expected_wins += cell["win_probability"]
+            campaign.mature_wins += won
+
+    recent = config["data"]["current_spend_weeks"]
+    for (campaign_id, start), (euros, days) in sorted(spend.items()):
+        if days == 7:  # whole weeks only
+            campaigns[campaign_id].weeks.append(
+                Week(
+                    start,
+                    euros / 7,
+                    leads_in_week.get((campaign_id, start), 0),
+                    reported.get((campaign_id, start), 0),
+                )
+            )
+    for campaign in campaigns.values():
+        weeks = campaign.weeks
+        ordered = sorted(w.spend for w in weeks)
+        campaign.current_spend = sum(w.spend for w in weeks[-recent:]) / len(weeks[-recent:])
+        campaign.low = _percentile(ordered, config["plan"]["observed_low_percentile"])
+        campaign.high = _percentile(ordered, config["plan"]["observed_high_percentile"])
+        campaign.leads_per_week = sum(w.leads for w in weeks) / len(weeks)
+        value_sum, spread_sum, n = sums.get(campaign.campaign_id, [0.0, 0.0, 0])
+        if n:
+            campaign.value_per_lead = value_sum / n
+            campaign.value_spread = spread_sum / value_sum
+    days_to_win.sort()
+    return Dataset(last_day, campaigns, days_to_win[len(days_to_win) // 2] if days_to_win else 0.0)
