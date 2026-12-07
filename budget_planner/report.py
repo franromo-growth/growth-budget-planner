@@ -1063,6 +1063,12 @@ def render(result: dict) -> str:
         f"{config['data']['mature_days']} days are counted, so that recent leads which have "
         "not had time to close do not drag the ratio down.",
         "",
+        "`crm-to-bidding` prints a ratio per channel too, and its figures are not these. "
+        "There it is a raw reading, value won over value predicted in one step. Here the "
+        "gap is measured in two steps and the second, which rests on a few dozen deals, is "
+        "pulled towards 1. The two agree on direction and differ in size, most where deals "
+        "are few.",
+        "",
         "## 4. The plan",
         "",
         (

@@ -74,6 +74,8 @@ A lead's value comes from `crm-to-bidding`, by market, company size and email ty
 
 Only leads older than 90 days are counted, so that recent leads which have not had time to close do not drag the ratio down.
 
+`crm-to-bidding` prints a ratio per channel too, and its figures are not these. There it is a raw reading, value won over value predicted in one step. Here the gap is measured in two steps and the second, which rests on a few dozen deals, is pulled towards 1. The two agree on direction and differ in size, most where deals are few.
+
 ## 4. The plan
 
 The bar is the return a euro needs to pay back within 18 months: €0.91 of contract value per euro (section 5 explains the sum). A campaign moves only if the probability that its next euro clears that bar is at least 70%, or at most 30%. A campaign within 4 points of either threshold is marked borderline and left alone: another set of draws could put it on the other side. A move is one step of 15%, kept inside the spend the campaign has actually seen. Every campaign below the bar gives its step. The campaigns above it take what they have room for, and the rest is kept: the total can fall and never rises.
