@@ -15,7 +15,7 @@ def _brand(data, config: dict) -> dict:
     return {
         c.market: c
         for c in data.campaigns.values()
-        if c.channel in config["plan"]["fixed_channels"] and c.weeks
+        if c.channel in config["demand"]["brand_channels"] and c.weeks
     }
 
 

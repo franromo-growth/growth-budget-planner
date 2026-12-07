@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from . import charts
+from . import charts, headroom
 from .stress import SCENARIOS
 
 CHANNEL_NAME = {
@@ -15,12 +15,15 @@ CHANNEL_NAME = {
     "meta": "Meta",
     "linkedin": "LinkedIn",
     "microsoft_search": "Microsoft Search",
+    "meta_retargeting": "Meta retargeting",
+    "linkedin_retargeting": "LinkedIn retargeting",
 }
 BRAND_SECTION = 9
 FOLLOWS_DEMAND = 0.3  # correlation of spend with the demand index above which to say so
 DECISION = {
     "increase": "Increase",
     "decrease": "Decrease",
+    "blocked": "Cannot rise",
     "no evidence": "No evidence",
     "fixed": "Not moved",
 }
@@ -86,6 +89,20 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"{count['no evidence']} show no evidence either way and {count['fixed']} are not "
         f"moved on principle. {eur(plan.moved)} a day changes hands, "
         f"{pct(plan.moved / plan.budget, 1)} of the budget.",
+        *(
+            [
+                f"- {count['blocked']} more have the return to deserve a rise and no room to "
+                "take it: "
+                + "; ".join(
+                    f"`{i.key}` {headroom.BRAKES[i.brake]}"
+                    for i in plan.items
+                    if i.decision == "blocked"
+                )
+                + ". There the lever is not the budget."
+            ]
+            if count["blocked"]
+            else []
+        ),
         f"- Expected effect with the same total spend: {signed(plan.gain / plan.value_now)} "
         f"attributed contract value ({signed(plan.gain_low / plan.value_now)} to "
         f"{signed(plan.gain_high / plan.value_now)}), about {eur(plan.gain * 365)} a year. "
@@ -124,7 +141,8 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
     limit = config["payback"]["max_months"]
     verdict = "inside" if same["pays_back"] else "beyond"
     lines.append(
-        f"- Brand search aside, the average euro pays back in {same['average_months']:.0f} "
+        f"- Brand search and retargeting aside, the average euro pays back in "
+        f"{same['average_months']:.0f} "
         f"months. The next euro "
         f"takes {same['months']:.0f} ({same['months_low']:.0f} to {same['months_high']:.0f}), "
         f"{verdict} the {limit}-month limit. "
@@ -178,7 +196,7 @@ def _demand_notes(data) -> list[str]:
 
 def _brand_section(result: dict) -> list[str]:
     plan, config, truth = result["plan"], result["config"], result["truth"]
-    fixed = set(config["plan"]["fixed_channels"])
+    fixed = set(config["demand"]["brand_channels"])
     brand = [i for i in plan.items if i.channel in fixed and i.current > 0]
     out = [f"## {BRAND_SECTION}. Brand search: what the holdout says", ""]
     if not brand:
@@ -256,8 +274,38 @@ def _brand_section(result: dict) -> list[str]:
     return out
 
 
+def _headroom_notes(data, config: dict) -> list[str]:
+    if not data.has_delivery:
+        return [
+            "No delivery data was available (`delivery_weekly.csv` is missing), so nothing "
+            "checks whether a larger budget would be spent. Before raising a search campaign, "
+            "look at its impression share lost to budget; before raising a Meta or LinkedIn "
+            "campaign, at its frequency and the share of the audience it already reaches.",
+            "",
+        ]
+    limits = config["headroom"]
+    return [
+        "A good return is not enough to raise a budget: the platform must have somewhere to "
+        "spend it. Each type of campaign answers that with its own figures, read over the "
+        f"latest {config['data']['current_spend_weeks']} weeks, and a campaign that fails "
+        "the test is marked “cannot rise” whatever its return.",
+        "",
+        f"- **Search.** A campaign can rise if it loses at least "
+        f"{pct(limits['min_search_lost_to_budget'])} of its eligible impressions to budget, "
+        "and only as far as buying them back. Impressions lost to rank need a better bid or "
+        "a better ad, not more budget.",
+        f"- **Meta and LinkedIn.** A campaign cannot rise once it has reached "
+        f"{pct(limits['max_audience_reached'])} of its audience or shows "
+        f"{limits['max_frequency']:g} times a week to each person. More budget would buy "
+        "repetitions.",
+        f"- **Any campaign.** One that spends under {pct(limits['min_budget_use'])} of the "
+        "budget it has is not held back by its budget.",
+        "",
+    ]
+
+
 def _plan_rows(plan) -> list[list[str]]:
-    order = {"increase": 0, "decrease": 1, "no evidence": 2, "fixed": 3}
+    order = {"increase": 0, "blocked": 1, "decrease": 2, "no evidence": 3, "fixed": 4}
     rows = []
     for i in sorted(plan.items, key=lambda i: (order[i.decision], -i.next_euro_return)):
         change = eur(i.current)
@@ -273,6 +321,8 @@ def _plan_rows(plan) -> list[list[str]]:
                 pct(i.probability_above),
                 DECISION[i.decision],
                 change,
+                headroom.reading(i.delivery)
+                + (f": {headroom.BRAKES[i.brake]}" if i.brake and not i.fixed else ""),
             ]
         )
     return rows
@@ -290,7 +340,7 @@ def _planted(result: dict) -> list[str]:
     )
     judged = sum(row["decision"] in ("increase", "decrease") for row in truth["split"])
     out = [
-        "Three budget problems were built into the data, with sizes fixed before the planner "
+        "Budget problems were built into the data, with sizes fixed before the planner "
         "was run on them.",
         "",
         "**One split copied to every market.** Every market spends the same share on each "
@@ -334,13 +384,48 @@ def _planted(result: dict) -> list[str]:
     if true_followers:
         rows.append(
             [
-                "Spend follows demand in search",
+                "Spend follows demand",
                 ", ".join(true_followers),
                 "Flagged: " + (", ".join(flagged) if flagged else "none"),
             ]
         )
+    kinds = {
+        "rank_limited": "A good return with no room, in search",
+        "audience_exhausted": "Cheap leads with no room, in Meta",
+    }
+    for case in truth["no_room"]:
+        i = case["item"]
+        ceiling = truth["ceilings"].get(i.key)
+        found = DECISION[i.decision]
+        if i.brake:
+            found += f": {headroom.BRAKES[i.brake]}"
+        rows.append(
+            [
+                kinds[case["kind"]],
+                f"`{i.key}` stops growing at {eur(ceiling)} a day and spends {eur(i.current)}",
+                found,
+            ]
+        )
     if rows:
         out += table(["Planted problem", "Truth", "Found"], rows)
+    blocked = [i for i in plan.items if i.decision == "blocked"]
+    if blocked:
+        step = result["config"]["plan"]["step"]
+        tight = sum(
+            truth["ceilings"].get(i.key, float("inf")) < i.current * (1 + step) for i in blocked
+        )
+        out += [
+            f"The plan holds back {len(blocked)} campaigns whose return asked for a rise. In "
+            f"truth {tight} of them had less room than one step."
+            + (
+                f" Made without the platforms' figures, the same plan delivers "
+                f"{signed(truth['blind']['realised'], 2)} instead of "
+                f"{signed(truth['full']['realised'], 2)}."
+                if truth.get("blind")
+                else ""
+            ),
+            "",
+        ]
     return out
 
 
@@ -387,8 +472,9 @@ def _truth_section(result: dict) -> list[str]:
         ),
         "The plan is scored twice. First on its curves alone, taking the planner's value of a "
         "lead as right. Then on everything, with the true value of a lead, counting for brand "
-        "search only the leads that would be lost without the campaign. In both, brand search "
-        "cannot spend more than the searches cost.",
+        "search and retargeting only the leads that would be lost without the campaign. In "
+        "both, no campaign can spend past its true ceiling: the searches or the audience run "
+        "out.",
         "",
         *table(
             ["With the same total spend", "Curves alone", "Curves and lead values"],
@@ -405,12 +491,12 @@ def _truth_section(result: dict) -> list[str]:
                     signed(full["best"], 2),
                 ],
                 [
-                    "Sorting by average return, brand held out",
+                    "Sorting by average return, brand and retargeting held out",
                     signed(alone["naive"], 2),
                     signed(full["naive"], 2),
                 ],
                 [
-                    "Sorting by average return, brand included",
+                    "Sorting by average return, brand and retargeting included",
                     signed(alone["naive_with_brand"], 2),
                     signed(full["naive_with_brand"], 2),
                 ],
@@ -421,7 +507,7 @@ def _truth_section(result: dict) -> list[str]:
                 ],
             ],
         ),
-        f"Brand search aside, the next euro of the budget truly returns "
+        f"Brand search and retargeting aside, the next euro of the budget truly returns "
         f"{eur(truth['true_next_euro'], 2)}; "
         "the planner's estimate is "
         f"{eur(next(r for r in result['payback'] if r['change'] == 0)['next_euro'], 2)}.",
@@ -446,13 +532,13 @@ def _truth_section(result: dict) -> list[str]:
         full["naive_with_brand"] < full["naive"]
     ):
         notes.append(
-            "- **Funding brand looks best and is not.** On the fitted curves, letting the "
-            "shortcut move money into brand search promises "
+            "- **Funding brand and retargeting looks best and is not.** On the fitted curves, "
+            "letting the shortcut move money into them promises "
             f"{signed(truth['shortcut_expects'], 2)}. In truth it gives "
-            f"{signed(full['naive_with_brand'], 2)}, less than leaving brand out: brand "
-            "search spends what the searches cost, so the extra budget is not spent, and the "
-            "campaigns that gave it up lose their leads. A table of spend and leads cannot "
-            "show that, which is why the plan leaves brand alone and section "
+            f"{signed(full['naive_with_brand'], 2)}, less than leaving them out: they spend "
+            "what the searches and the site's visitors allow, so the extra budget is not "
+            "spent, and the campaigns that gave it up lose their leads. A table of spend and "
+            "leads cannot show that, which is why the plan leaves them alone and section "
             f"{BRAND_SECTION} reads the holdout."
         )
     out += [*notes, ""] if notes else []
@@ -484,8 +570,11 @@ def _truth_section(result: dict) -> list[str]:
                         for label, key in (
                             ("What the plan really delivers", "realised"),
                             ("The best possible plan under the same limits", "best"),
-                            ("Sorting by average return, brand held out", "naive"),
-                            ("Sorting by average return, brand included", "naive_with_brand"),
+                            ("Sorting by average return, brand and retargeting held out", "naive"),
+                            (
+                                "Sorting by average return, brand and retargeting included",
+                                "naive_with_brand",
+                            ),
                         )
                     ),
                     ["Campaigns moved in the right direction", count("curves_only"), count("full")],
@@ -526,8 +615,8 @@ def _stress_notes(scores: dict) -> list[str]:
     by_error = max(scores, key=lambda k: scores[k]["elasticity_error"])
     return [
         f"- **The plan expects more than it delivers under every rule**: from "
-        f"{over(scores[by_over[0]]):.1f} times ({SCENARIOS[by_over[0]].lower()}) to "
-        f"{over(scores[by_over[-1]]):.1f} times ({SCENARIOS[by_over[-1]].lower()}). Money goes "
+        f"{over(scores[by_over[0]]):.2f} times ({SCENARIOS[by_over[0]].lower()}) to "
+        f"{over(scores[by_over[-1]]):.2f} times ({SCENARIOS[by_over[-1]].lower()}). Money goes "
         "to the campaigns that look best, and some look best by luck.",
         f"- **The direction of the moves holds better than their promised size**: from "
         f"{pct(share(scores[by_share[0]]))} of moves in the right direction "
@@ -675,6 +764,7 @@ def render(result: dict) -> str:
         f"one step of {pct(settings['step'])}, kept inside the spend the campaign has actually "
         "seen. Total spend does not change.",
         "",
+        *_headroom_notes(data, config),
         *table(
             [
                 "Campaign",
@@ -683,6 +773,7 @@ def render(result: dict) -> str:
                 "Chance it beats the rest",
                 "Decision",
                 "Spend a day",
+                "What its platform reports",
             ],
             _plan_rows(plan),
         ),
@@ -713,16 +804,17 @@ def render(result: dict) -> str:
         "## 5. Is the total budget the right size?",
         "",
         "Not a search for the best total, which would mean guessing far outside what has been "
-        "observed. Three sizes are tested, every campaign scaled alike. Brand search is left "
-        "out: its spend follows demand, a larger budget there would not be spent, and its "
-        "return would flatter the answer. A contract pays its "
+        "observed. Three sizes are tested, every campaign scaled alike. Brand search and "
+        "retargeting are left out: their spend follows demand and site traffic, a larger "
+        "budget there would not be spent, and their return would flatter the answer. A "
+        "contract pays its "
         f"annual value month by month at a {pct(config['payback']['gross_margin'])} gross "
         f"margin, {data.median_days_to_win:.0f} days after the lead on the median, and is "
         "assumed to renew after twelve months.",
         "",
         *table(
             [
-                "Budget without brand search",
+                "Budget without brand and retargeting",
                 "A day",
                 "Average euro pays back in",
                 "Next euro pays back in (80 % range)",
@@ -909,6 +1001,7 @@ def write(result: dict, out_dir: Path) -> None:
                 "market",
                 "decision",
                 "reason_not_moved",
+                "what_holds_it_back",
                 "current_daily_spend_eur",
                 "planned_daily_spend_eur",
                 "average_return",
@@ -926,6 +1019,7 @@ def write(result: dict, out_dir: Path) -> None:
                     i.market,
                     i.decision,
                     i.fixed,
+                    headroom.BRAKES.get(i.brake, ""),
                     f"{i.current:.2f}",
                     f"{i.planned:.2f}",
                     f"{i.average_return:.3f}",

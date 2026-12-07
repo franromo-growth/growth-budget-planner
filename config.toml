@@ -25,8 +25,6 @@ ratio_prior = 30
 basis = "acv"            # the values in data/inputs/values.csv are annual contract value
 
 [plan]
-# Campaigns the plan does not move, and why (docs/decisions.md, 5).
-fixed_channels = ["google_search_brand"]
 min_leads_per_week = 1.0
 # A campaign moves only if the data says, with this probability, that its next
 # euro returns more (or less) than the next euro of the rest.
@@ -36,6 +34,28 @@ step = 0.15
 # Never plan outside the weekly spend the campaign has actually seen.
 observed_low_percentile = 10
 observed_high_percentile = 90
+
+# Channels the plan does not move, and why (docs/decisions.md, 5). Their spend
+# is set by demand or by site traffic, not by the budget.
+[plan.fixed_channels]
+google_search_brand = "brand search follows demand; whether to bid is a test, not a budget"
+meta_retargeting = "retargeting reaches the people the site already has; its size follows traffic, not budget"
+linkedin_retargeting = "retargeting reaches the people the site already has; its size follows traffic, not budget"
+
+[demand]
+# The campaigns whose organic twin measures demand, and whose holdouts are read.
+brand_channels = ["google_search_brand"]
+
+[headroom]
+# A budget is a lever only while the platform has somewhere to spend it
+# (docs/decisions.md, 15). Read from delivery_weekly.csv over the latest weeks.
+# Search: below this share of impressions lost to budget, more budget is not spent.
+min_search_lost_to_budget = 0.10
+# Meta and LinkedIn: above either, more budget buys repetitions.
+max_audience_reached = 0.75
+max_frequency = 3.5
+# Any campaign: below this share of its budget spent, the budget is not what holds it.
+min_budget_use = 0.85
 
 [payback]
 gross_margin = 0.80

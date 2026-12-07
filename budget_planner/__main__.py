@@ -37,10 +37,16 @@ def _score(plan, leads, next_euro, worth, config: dict) -> dict:
 def _against_truth(plan, truth: dict, config: dict) -> dict:
     """Score a plan twice: on its curves alone, and on curves and lead values."""
     curves = {k: (v["a"], v["b"]) for k, v in truth["response_curves"]["campaigns"].items()}
-    capped = frozenset(
-        k for k, v in truth["response_curves"]["campaigns"].items() if v.get("spend_set_by_demand")
-    )
-    leads, next_euro = evaluate.power_truth(curves, capped)
+    # Where leads stop growing: at the campaign's ceiling, or at what it spends
+    # now when demand sets its spend.
+    ceilings = {}
+    for item in plan.items:
+        true_curve = truth["response_curves"]["campaigns"][item.key]
+        if true_curve.get("spend_set_by_demand"):
+            ceilings[item.key] = item.current
+        elif true_curve.get("spend_ceiling_eur"):
+            ceilings[item.key] = true_curve["spend_ceiling_eur"]
+    leads, next_euro = evaluate.power_truth(curves, ceilings)
 
     def fitted(item, spend):
         return item.curve.leads_per_day(spend)
@@ -79,7 +85,15 @@ def _against_truth(plan, truth: dict, config: dict) -> dict:
                         truly_above=worth(i) * next_euro(i, i.current) > reference,
                     )
                 )
+    room = planted.get("room_to_grow", {})
+    by_key = {i.key: i for i in plan.items}
     return dict(
+        ceilings=ceilings,
+        no_room=[
+            dict(kind=kind, item=by_key[room[kind]["campaign_id"]])
+            for kind in ("rank_limited", "audience_exhausted")
+            if kind in room and room[kind]["campaign_id"] in by_key
+        ],
         shortcut_expects=shortcut_expects,
         split=split,
         demand_exponent=follows_demand,
@@ -134,7 +148,15 @@ def run(data_dir: Path, values_path: Path, config: dict, versions: bool = False)
     truth_file = data_dir / "ground_truth.json"
     truth = None
     if truth_file.exists():
-        truth = _against_truth(plan, json.loads(truth_file.read_text("utf-8")), config)
+        raw = json.loads(truth_file.read_text("utf-8"))
+        truth = _against_truth(plan, raw, config)
+        if data.has_delivery:
+            # The same plan made without the platforms' figures, to see what they are worth.
+            blind_items, _ = items_from(data, config)
+            for item in blind_items:
+                item.brake, item.room = "", None
+            blind = decide(blind_items, wins, config, random.Random(seed), draws)
+            truth["blind"] = _against_truth(blind, raw, config)["full"]
     return dict(
         config=config,
         data=data,

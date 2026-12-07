@@ -60,8 +60,8 @@ def best_within_bounds(
 ) -> float:
     """Gain of the best plan allowed the same step, bounds and fixed campaigns.
 
-    Moves a small amount at a time from the campaign whose last euro is worth
-    least to the one whose next euro is worth most, until nothing improves.
+    Moves a small amount at a time from the campaign that loses least by it
+    to the one that gains most, until nothing improves.
     """
     step = config["plan"]["step"]
     spend = {i.key: i.current for i in plan.items}
@@ -72,17 +72,22 @@ def best_within_bounds(
         else:
             floor[i.key] = min(i.current, max(i.current * (1 - step), i.low))
             ceiling[i.key] = max(i.current, min(i.current * (1 + step), i.high))
-    unit = plan.budget / 2000
-    for _ in range(4000):
+    unit = plan.budget / 1000
+
+    def change(i: Item, by: float) -> float:
+        """Value a day gained (or lost) by moving the campaign's spend by `by`."""
+        return worth(i) * (true_leads(i, spend[i.key] + by) - true_leads(i, spend[i.key]))
+
+    # Measured on the leads themselves, not on the slope: a campaign at its
+    # ceiling has a slope of zero on one side only.
+    for _ in range(2000):
         givers = [i for i in plan.items if spend[i.key] - unit >= floor[i.key]]
         takers = [i for i in plan.items if spend[i.key] + unit <= ceiling[i.key]]
         if not givers or not takers:
             break
-        giver = min(givers, key=lambda i: worth(i) * true_next_euro(i, spend[i.key]))
-        taker = max(takers, key=lambda i: worth(i) * true_next_euro(i, spend[i.key]))
-        if worth(giver) * true_next_euro(giver, spend[giver.key]) >= (
-            worth(taker) * true_next_euro(taker, spend[taker.key])
-        ):
+        giver = max(givers, key=lambda i: change(i, -unit))
+        taker = max((i for i in takers if i is not giver), key=lambda i: change(i, unit))
+        if change(taker, unit) + change(giver, -unit) <= 1e-12:
             break
         spend[giver.key] -= unit
         spend[taker.key] += unit
@@ -137,22 +142,24 @@ def moves_in_the_right_direction(
     return right, len(moved)
 
 
-def power_truth(curves: dict, capped: frozenset = frozenset()):
+def power_truth(curves: dict, ceilings: dict | None = None):
     """`curves` maps campaign -> (a, b). Returns the two functions the scorers take.
 
-    Campaigns in `capped` spend what demand costs and no more: budget above
-    their current spend is not spent and brings nothing.
+    `ceilings` maps campaign -> the daily spend above which nothing more comes:
+    the searches or the audience have run out, and the extra budget is not
+    spent or buys repetitions.
     """
+    ceilings = ceilings or {}
 
     def leads(item: Item, spend: float) -> float:
         a, b = curves[item.key]
-        if item.key in capped:
-            spend = min(spend, item.current)
+        if item.key in ceilings:
+            spend = min(spend, max(ceilings[item.key], item.current))
         return a * spend**b if spend > 0 else 0.0
 
     def next_euro(item: Item, spend: float) -> float:
         a, b = curves[item.key]
-        if item.key in capped and spend >= item.current:
+        if item.key in ceilings and spend >= max(ceilings[item.key], item.current):
             return 0.0
         return a * b * spend ** (b - 1) if spend > 0 else 0.0
 

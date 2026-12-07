@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from budget_planner import curves, evaluate, report, stress
+from budget_planner import curves, evaluate, headroom, report, stress
 from budget_planner.__main__ import main, run
 from budget_planner.data import DATA_DIR, ROOT, VALUES, load_config
 from budget_planner.plan import Item, decide
@@ -108,6 +108,77 @@ class Demand(unittest.TestCase):
         self.assertGreater(result["plan"].elasticity["google_search_brand"][0], 0.95)
 
 
+class RoomToGrow(unittest.TestCase):
+    def test_search_with_impressions_lost_to_budget_can_rise_that_far(self):
+        brake, room = headroom.assess(
+            dict(impression_share=0.40, lost_budget=0.30, lost_rank=0.30), CONFIG
+        )
+        self.assertEqual(brake, "")
+        self.assertAlmostEqual(room, 1.75)
+
+    def test_search_that_loses_to_rank_cannot_rise(self):
+        brake, room = headroom.assess(
+            dict(impression_share=0.37, lost_budget=0.03, lost_rank=0.60), CONFIG
+        )
+        self.assertEqual((brake, room), ("rank", 1.0))
+
+    def test_search_that_shows_nearly_always_cannot_rise(self):
+        brake, _ = headroom.assess(
+            dict(impression_share=0.93, lost_budget=0.02, lost_rank=0.05), CONFIG
+        )
+        self.assertEqual(brake, "coverage")
+
+    def test_an_audience_already_reached_cannot_rise(self):
+        self.assertEqual(headroom.assess(dict(reached=0.86, frequency=2.0), CONFIG)[0], "audience")
+        self.assertEqual(headroom.assess(dict(reached=0.40, frequency=4.0), CONFIG)[0], "audience")
+        self.assertEqual(headroom.assess(dict(reached=0.40, frequency=1.8), CONFIG), ("", None))
+
+    def test_a_budget_that_is_not_spent_is_not_the_brake(self):
+        self.assertEqual(headroom.assess(dict(budget_use=0.70), CONFIG)[0], "unspent")
+        self.assertEqual(headroom.assess(dict(budget_use=0.97), CONFIG), ("", None))
+
+    def test_no_delivery_data_holds_nothing_back(self):
+        self.assertEqual(headroom.assess(None, CONFIG), ("", None))
+
+    def test_the_planted_campaigns_are_held_back(self):
+        by_key = {i.key: i for i in PLAN.items}
+        cases = {c["kind"]: c["item"].key for c in RESULTS["truth"]["no_room"]}
+        self.assertEqual(by_key[cases["rank_limited"]].decision, "blocked")
+        self.assertEqual(by_key[cases["rank_limited"]].brake, "rank")
+        self.assertEqual(by_key[cases["audience_exhausted"]].decision, "blocked")
+        self.assertEqual(by_key[cases["audience_exhausted"]].brake, "audience")
+        for key in cases.values():
+            self.assertEqual(by_key[key].planned, by_key[key].current)
+
+    def test_no_campaign_is_raised_past_its_true_ceiling(self):
+        ceilings = RESULTS["truth"]["ceilings"]
+        for i in PLAN.items:
+            if i.planned > i.current and i.key in ceilings:
+                self.assertLessEqual(i.planned, ceilings[i.key] * 1.02, i.key)
+
+    def test_retargeting_is_not_moved(self):
+        for i in PLAN.items:
+            if i.channel.endswith("retargeting"):
+                self.assertEqual(i.decision, "fixed")
+                self.assertIn("retargeting", i.fixed)
+
+    def test_the_best_plan_is_at_least_as_good_as_the_plan(self):
+        for column in ("curves_only", "full"):
+            score = RESULTS["truth"][column]
+            self.assertGreaterEqual(score["best"], score["realised"] - 1e-9)
+
+    def test_runs_without_the_delivery_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "data"
+            shutil.copytree(DATA_DIR, data)
+            (data / "delivery_weekly.csv").unlink()
+            result = run(data, VALUES, QUICK)
+        self.assertFalse(result["data"].has_delivery)
+        self.assertFalse([i for i in result["plan"].items if i.decision == "blocked"])
+        self.assertNotIn("blind", result["truth"])
+        self.assertIn("No delivery data was available", report.render(result))
+
+
 class ThePlan(unittest.TestCase):
     def test_total_spend_does_not_change(self):
         self.assertAlmostEqual(
@@ -187,7 +258,10 @@ class AgainstTheTruth(unittest.TestCase):
     def test_elasticity_ranges_hold_the_truth(self):
         truth = RESULTS["truth"]["elasticity"]
         inside = sum(low <= truth[c] <= high for c, (_, low, high, _) in PLAN.elasticity.items())
-        self.assertGreaterEqual(inside, len(truth) - 1)
+        # Generic search is the one that misses: its spend follows demand (it is flagged).
+        self.assertGreaterEqual(inside, len(truth) - 2)
+        low, high = PLAN.elasticity["google_pmax"][1:3]
+        self.assertTrue(low <= truth["google_pmax"] <= high)
 
     def test_channels_whose_spend_follows_demand_are_flagged(self):
         flagged = {c for c, (_, follows) in PLAN.demand.items() if follows > report.FOLLOWS_DEMAND}
@@ -250,7 +324,8 @@ class WhereItBreaks(unittest.TestCase):
             self.assertAlmostEqual(
                 truth.leads(source.current), source.curve.leads_per_day(source.current)
             )
-            self.assertAlmostEqual(truth.elasticity(source.current), source.curve.b)
+            # A curve with a ceiling needs an elasticity below 1.
+            self.assertAlmostEqual(truth.elasticity(source.current), min(0.95, source.curve.b))
             self.assertLess(truth.leads(1e9), truth.ceiling + 1e-9)
 
     def test_the_plan_still_gains_under_every_rule(self):
@@ -341,7 +416,7 @@ class Outputs(unittest.TestCase):
             text = (out / "report.md").read_text("utf-8")
             self.assertIn("## 8. Where the method breaks", text)
             self.assertNotIn("True elasticity", text)
-            self.assertEqual(len((out / "plan.csv").read_text("utf-8").splitlines()), 32)
+            self.assertEqual(len((out / "plan.csv").read_text("utf-8").splitlines()), 38)
 
     def _copy_with(self, folder: str, change) -> Path:
         data = Path(folder) / "data"

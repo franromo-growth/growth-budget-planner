@@ -60,6 +60,8 @@ class Campaign:
     expected_mqls: float = 0.0
     wins: int = 0
     expected_wins_from_mqls: float = 0.0
+    # What the platform reports over the latest weeks; None without delivery_weekly.csv.
+    delivery: dict | None = None
 
 
 @dataclass
@@ -68,6 +70,7 @@ class Dataset:
     campaigns: dict[str, Campaign]
     median_days_to_win: float
     has_demand: bool = False  # a demand index was built from non_paid_weekly.csv
+    has_delivery: bool = False  # delivery_weekly.csv was there
     non_paid: dict = field(default_factory=dict)  # (market, week) -> (brand clicks, leads)
 
 
@@ -194,6 +197,31 @@ def load(data_dir: Path = DATA_DIR, values_path: Path = VALUES, config: dict | N
             campaign.value_spread = spread_sum / value_sum
     days_to_win.sort()
     data = Dataset(last_day, campaigns, days_to_win[len(days_to_win) // 2] if days_to_win else 0.0)
+    delivery_file = data_dir / "delivery_weekly.csv"
+    if delivery_file.exists():
+        by_campaign: dict[str, list] = {}
+        for r in _read(delivery_file):
+            by_campaign.setdefault(r["campaign_id"], []).append(r)
+        for campaign_id, rows in by_campaign.items():
+            campaign = campaigns[campaign_id]
+            latest = sorted(rows, key=lambda r: r["week_start"])[-recent:]
+
+            def mean(column: str, latest=latest) -> float | None:
+                values = [float(r[column]) for r in latest if r.get(column)]
+                return sum(values) / len(values) if values else None
+
+            budget = mean("daily_budget_eur")
+            campaign.delivery = dict(
+                budget=budget,
+                budget_use=campaign.current_spend / budget if budget else None,
+                bid_strategy=latest[-1]["bid_strategy"],
+                impression_share=mean("search_impression_share"),
+                lost_budget=mean("search_lost_is_budget"),
+                lost_rank=mean("search_lost_is_rank"),
+                frequency=mean("frequency_7d"),
+                reached=mean("audience_reached_share"),
+            )
+        data.has_delivery = True
     non_paid_file = data_dir / "non_paid_weekly.csv"
     if non_paid_file.exists():
         for r in _read(non_paid_file):

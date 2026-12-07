@@ -15,6 +15,7 @@ import random
 from dataclasses import dataclass, field
 
 from . import demand as demand_index
+from . import headroom
 from .curves import Curve, Weeks, fit, level, resample
 
 
@@ -32,6 +33,9 @@ class Item:
     value: float  # value of one lead, before the channel ratio
     value_spread: float = 0.0
     fixed: str = ""  # reason the campaign is not moved, if any
+    brake: str = ""  # what holds it back in its platform (a key of headroom.BRAKES)
+    room: float | None = None  # spend it could reach, as a multiple of the current one
+    delivery: dict | None = None  # the platform's figures behind `brake` and `room`
     # filled in by `decide`
     curve: Curve | None = None
     value_used: float = 0.0
@@ -167,7 +171,8 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
         if i.fixed:
             i.decision = "fixed"
         elif i.probability_above >= settings["evidence"]:
-            i.decision = "increase"
+            # The return says raise it. The platform may say the money would not be spent.
+            i.decision = "blocked" if i.brake else "increase"
         elif i.probability_above <= 1 - settings["evidence"]:
             i.decision = "decrease"
         else:
@@ -177,7 +182,7 @@ def decide(items: list[Item], seen: dict, config: dict, rng: random.Random, draw
     # One step, inside the spend each campaign has actually seen.
     step = settings["step"]
     room = {
-        i.key: max(0.0, min(i.current * (1 + step), i.high) - i.current)
+        i.key: max(0.0, min(i.current * min(1 + step, i.room or 9.0), i.high) - i.current)
         for i in items
         if i.decision == "increase"
     }
@@ -233,7 +238,7 @@ def items_from(data, config: dict, leads: str = "crm") -> tuple[list[Item], dict
     for c in data.campaigns.values():
         fixed = ""
         if c.channel in settings["fixed_channels"]:
-            fixed = "brand search follows demand; whether to bid is a test, not a budget"
+            fixed = settings["fixed_channels"][c.channel]
         elif c.current_spend <= 0:
             fixed = "not spending now"
         elif c.leads_per_week < settings["min_leads_per_week"]:
@@ -258,6 +263,8 @@ def items_from(data, config: dict, leads: str = "crm") -> tuple[list[Item], dict
                 c.value_per_lead,
                 c.value_spread,
                 fixed,
+                *headroom.assess(c.delivery, config),
+                c.delivery,
             )
         )
         mql, won = seen.get(c.channel, [(0, 0.0), (0, 0.0)])

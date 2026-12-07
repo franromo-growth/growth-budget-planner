@@ -11,9 +11,9 @@ returned on average, and what one more euro would return. The plan uses the
 second.
 
 **Why.** A campaign can have an excellent average and much less left to give.
-In the committed report, generic search returns 1.41 € per euro on average
+In the committed report, Performance Max returns 1.23 € per euro on average
 and 0.82 € on the next euro. The gap between the two is not the same
-everywhere (from 1.2 times in Microsoft Search to 1.7 in generic search), so
+everywhere (from 1.3 times in generic search to 1.9 in Microsoft Search), so
 the average says little about the size of what a budget change would bring.
 
 **Left out.** Claiming that the average always misleads on which campaign is
@@ -48,9 +48,9 @@ is well estimated per campaign.
 **Left out.** A full hierarchical model with partial pooling. It is harder
 to explain and, in the standard library, harder to get right. The price of
 the simpler choice is stated: when small markets saturate sooner than large
-ones, 189 of 220 moves go the right way, against 219 of 227 under ideal
+ones, 208 of 233 moves go the right way, against 222 of 233 under ideal
 rules. A channel present in one market (Microsoft Search here) has nothing to
-borrow from and gets a wide range, 0.20 to 1.33.
+borrow from and gets a wide range, 0.05 to 0.79.
 
 ## 4. The value of a lead comes from the CRM, corrected by channel in two steps
 
@@ -62,17 +62,16 @@ records. The ratio used is the product.
 
 **Why.** The same profile of lead closes more often from one channel than
 from another, and a plan that ignored it would overfund channels with cheap,
-weak leads. Won deals alone are too few to measure it: 3 to 59 a channel.
-Most of the difference shows earlier, at the MQL step, where there are 61 to
-879 records a channel. Meta's leads become MQLs far less often than their
-profile predicts (413 against 570), and that is measured well.
+weak leads. Won deals alone are too few to measure it: 2 to 55 a channel.
+Most of the difference shows earlier, at the MQL step, where there are 31 to
+824 records a channel. Meta's leads become MQLs far less often than their
+profile predicts (382 against 546), and that is measured well.
 
 **What it costs.** The correction goes the right way and stops short. Meta's
-ratio is 0.68 where the truth is 0.51; brand's is 1.19 where the truth is
-1.82. In the committed report the plan still delivers what its curves alone
-would give (+1.18 % against +1.16 %); on the eight other versions, fewer of
-its moves go the right way once the true value of a lead is used (91 of 109
-against 104 of 109). The later steps of the funnel simply do not hold enough
+ratio is 0.65 where the truth is 0.50; brand's is 1.20 where the truth is
+1.82. In the committed report every move still goes the right way; on the
+eight other versions, fewer do once the true value of a lead is used (88 of
+106 against 94 of 106). The later steps of the funnel simply do not hold enough
 deals to say more.
 
 **Left out.** A ratio per campaign, and recent leads: only leads older than
@@ -80,13 +79,16 @@ deals to say more.
 
 ## 5. Some campaigns are not moved
 
-**Chosen.** Brand search and campaigns under one lead a week keep their
-budget whatever the numbers say. Brand search is also left out of the
-question on the total budget (decision 10).
+**Chosen.** Brand search, retargeting and campaigns under one lead a week
+keep their budget whatever the numbers say. Brand search and retargeting
+are also left out of the question on the total budget (decision 10).
 
 **Why.** Brand spend follows demand: people search for the name, the campaign
 spends. Its curve describes that, not what a budget change would do. The real
 decision for brand is whether to bid at all, and that takes an experiment.
+Retargeting is the same case on a smaller scale: it shows ads to the people
+the site already has, so its size follows traffic and most of its leads
+would have come back anyway.
 A campaign with under a lead a week has no curve worth the name; whether to
 be in that market is a strategic call, not an optimisation.
 
@@ -102,11 +104,11 @@ rest are labelled "no evidence" and stay.
 **Why.** Returns are estimates. A plan that moves everything also moves the
 campaigns it cannot rank, and each move has a cost the numbers do not show:
 the platform relearns, and someone has to explain the change. At 70 %, all
-14 campaigns moved in the committed report go the right way, and 91 of 109
+17 campaigns moved in the committed report go the right way, and 88 of 106
 across eight other versions of the data.
 
 **What it costs.** Gain. The best possible plan under the same limits gains
-+1.78 %; this one delivers +1.18 %. Across the other versions, the shortcut
++1.44 %; this one delivers +1.25 %. Across the other versions, the shortcut
 that moves every campaign is ahead of it (decision 9).
 
 **Left out.** A full optimiser that equalises every campaign's next-euro
@@ -136,8 +138,8 @@ spend that follows demand, and small markets that saturate sooner.
 **Why.** Tallybrook's data was generated with the same kind of curve the
 planner fits, and one dataset can be lucky: the committed one is. Doing well
 there shows the code is right, not that the method is. The hard cases show
-what holds (the direction of the moves, in 86 % to 96 % of cases) and what
-does not (the promised size: the plan expects 1.3 to 2.0 times what it
+what holds (the direction of the moves, in 89 % to 98 % of cases) and what
+does not (the promised size: the plan expects up to 1.8 times what it
 delivers, and most when spend follows demand).
 
 **Left out.** A demand index in the simulated companies. They are fitted
@@ -152,17 +154,17 @@ curves, not the values.
 average return, move one step from the bottom half to the top half.
 
 **Why.** It is the honest control. In the committed report the shortcut
-delivers +1.80 % against the plan's +1.18 %. Across eight other versions it
-is ahead too, +1.24 % against +0.73 %. Campaigns differ more in level than
+delivers +1.30 % against the plan's +1.25 %. Across eight other versions it
+is ahead too, +0.62 % against +0.46 %. Campaigns differ more in level than
 in how fast they saturate, so the two rankings mostly agree, and the
 shortcut moves every campaign where the plan holds back.
 
 The shortcut has one failure, and it is the expensive one. Nothing in it
-stops money from going to brand search, the best average return in the
-account. On the fitted curves that version promises +2.98 %. In truth it
-delivers +1.08 %, less than leaving brand out: brand search spends what the
-searches cost, the extra budget is not spent, and the campaigns that gave it
-up lose their leads.
+stops money from going to brand search and retargeting, the best average
+returns in the account. On the fitted curves that version promises +3.83 %.
+In truth it delivers +0.16 %: they spend what the searches and the site's
+visitors allow, the extra budget is not spent, and the campaigns that gave
+it up lose their leads.
 
 What the curves add is therefore not a better ranking. It is the size of the
 gain, the answer on the total budget, and the list of campaigns the data
@@ -177,16 +179,17 @@ campaigns the plan moves, and the report says so.
 
 **Chosen.** Three sizes are tested (20 % less, current, 20 % more): does the
 next euro pay back within 18 months, at an 80 % gross margin, counting the
-time a lead takes to close. Brand search is left out of the sum.
+time a lead takes to close. Brand search and retargeting are left out of
+the sum.
 
 **Why.** "The optimal budget" would be read off the far end of a curve
 fitted somewhere else. The table shows how much of each scenario lies
-outside observed spend (7 % at current size, 40 % at 20 % more), so the
-reader sees how far each row is a guess. Brand search is left out because
-its spend follows demand: a larger budget there is not spent, and its
-attributed return is the one the holdout contradicts. With brand in the
-sum the next euro paid back in 18 months and the answer was yes; without
-it, 22 months and no.
+outside observed spend (7 % at current size, 38 % at 20 % more), so the
+reader sees how far each row is a guess. Brand search and retargeting are
+left out because their spend follows demand and site traffic: a larger
+budget there is not spent, and the attributed return of brand is the one
+the holdout contradicts. With them in the sum the next euro looked as if it
+paid back in time; without them it takes 21 months and the answer is no.
 
 **Left out.** Churn, expansion revenue and cash timing. A contract is
 assumed to pay its annual value month by month and to renew after twelve
@@ -207,11 +210,12 @@ incrementality question and need other data.
 ## 12. No dependencies, synthetic data with planted problems
 
 **Chosen.** Python's standard library only. The data is the fictional
-company shared by the four repositories of this portfolio, with three
-budget problems built in: one budget split copied to every market although
-a lead costs up to 50 % more or 40 % less from one to the next, demand that
-moves with the calendar and pulls search spend with it, and a brand
-campaign that collects demand (85 % of its leads would arrive anyway).
+company shared by the four repositories of this portfolio, with budget
+problems built in: one budget split copied to every market although a lead
+costs up to 50 % more or 40 % less from one to the next, demand that moves
+with the calendar and pulls search spend with it, brand search and
+retargeting that collect demand (85 % of brand leads would arrive anyway),
+and two campaigns with a good return and no room to grow.
 
 **Why.** Anyone can run it with nothing to install and read every line that
 produces a number. The data is fictional so that the true curves are known
@@ -222,8 +226,8 @@ prints the truth next to what was found.
 
 **What it showed.** The first version of the data had a balanced split, and
 the plan gained about 1 %. With the split planted wrong the plan finds the
-planted campaigns (6 moved, all the right way) and still gains about 1 %,
-because one cautious step moves 2.5 % of the budget. The size of the gain
+planted campaigns (5 moved, all the right way) and still gains little more
+than 1 %, because one cautious step moves 4.3 % of the budget. The size of the gain
 comes from the step, not from how wrong the split is.
 
 **Left out.** numpy and scipy. The fit is a few dozen lines of Newton's
@@ -245,7 +249,8 @@ measure of demand a marketing team already has.
 
 **What it costs.** The index is noisy, and where spend follows demand
 closely the two effects are hard to tell apart: the demand effect is
-estimated at 0.10 for generic search where the truth is 0.35. That is why
+estimated at 0.00 for generic search where the truth is 0.35, and its
+elasticity comes out at 0.75 where the truth is 0.65. That is why
 those channels are flagged instead of trusted. The weeks in which a brand
 campaign was off are left out of the index, because its clicks land on the
 organic result and stop measuring demand.
@@ -261,15 +266,51 @@ leads with no paid source in those weeks, against what the demand index
 predicts, as a share of what the campaign would have brought.
 
 **Why.** It is the only number in the report that says what an ad caused.
-In the committed data 91 % of the clicks arrived anyway (63 % to 118 %),
-where the truth is 85 %. That turns the best return of the account, 4.60 €
-per euro, into about 0.43 €.
+In the committed data 88 % of the clicks arrived anyway (60 % to 115 %),
+where the truth is 85 %. That turns the best return of the account, 4.54 €
+per euro, into about 0.56 €.
 
 **What it costs.** It can be read in clicks and not in leads. A few dozen
 brand leads in one market for eight weeks are inside the weekly noise, and
-the report shows that range (from -43 % to 345 %) instead of hiding it. The
+the report shows that range (from -44 % to 355 %) instead of hiding it. The
 step from clicks to leads is an assumption, stated as one.
 
 **Left out.** Recommending to switch brand off. One market and eight weeks,
 with no view of what competitors would do with the empty slot, support "do
 not add budget", not "cut".
+
+## 15. A rise needs room in the platform, read by type of campaign
+
+**Chosen.** A campaign whose return earns it a rise gets one only if its
+platform has somewhere to spend the money. The test depends on the type of
+campaign, and uses what the platform reports over the latest 13 weeks:
+
+| Type | Can rise if | Otherwise the lever is |
+|---|---|---|
+| Search | It loses at least 10 % of its eligible impressions to budget, and only as far as buying them back | The bid or the quality of the ad, when impressions are lost to rank |
+| Meta and LinkedIn | It has reached under 75 % of its audience and shows under 3.5 times a week | A wider audience or new creative |
+| Any | It spends at least 85 % of the budget it has | The bid strategy or its target |
+
+Retargeting is not tested: it is held fixed like brand search (decision 5).
+
+**Why.** A response curve says how many leads more spend would bring. It
+cannot say whether a larger budget would be spent. Impressions lost to
+budget are the part of search demand that money buys; impressions lost to
+rank look the same in a spend-and-leads table and need the opposite fix. In
+Meta and LinkedIn the audience is finite, and past it money buys
+repetitions.
+
+**What it showed.** Two campaigns were planted with a good return and no
+room. Both are held back, for the planted reason. In gain it is worth
+little here, +1.25 % against +1.23 % without the platforms' figures,
+because they are small campaigns. Its value is the reason it gives: which
+lever to pull instead.
+
+**What it costs.** The thresholds are conventions, not estimates, and the
+figures are the platforms' own. Performance Max gives almost nothing to
+read. The best possible plan had to be recomputed with ceilings in it.
+
+**Left out.** Estimating the ceiling from the curve itself, and campaign
+types inside a platform beyond prospecting and retargeting. Where the lead
+form lives (in the platform or on the site) changes the quality of the
+lead, which the value of a lead already carries, not the budget logic.
