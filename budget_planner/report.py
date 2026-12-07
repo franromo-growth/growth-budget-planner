@@ -472,6 +472,13 @@ def render(result: dict) -> str:
         "not cover attribution, or a curve of another shape. Section 8 measures how much the "
         "plan delivers of what it expects.",
         "",
+        "This is a small lever. Campaigns that already work return much the same at the "
+        "margin, and one step moves "
+        f"{pct(plan.moved / plan.budget, 1)} of the budget. Reallocation is worth doing once "
+        "the larger questions are settled: what signal the bidder receives, whether "
+        "conversions arrive, whether the total budget pays back (section 5), and whether the "
+        "channels cause the sales they are credited with.",
+        "",
         "The same plan as a file: `plan.csv`.",
         "",
         "## 5. Is the total budget the right size?",

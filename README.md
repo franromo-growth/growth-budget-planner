@@ -61,6 +61,17 @@ Several results here are not flattering, and they are the point:
   simulated companies where budgets rise with demand, the plan expects
   +2.20 % and delivers +1.20 %.
 
+### How big a lever this is
+
+Small, and that is a finding. Moving budget between campaigns that already
+work is expected to bring about 12,455 € of contract value a year here, and
+delivers less. In the same company, one tracking fault in one market kept
+12,940 € of value from the bidder in under eight months (the committed
+report of `crm-to-bidding`). Reallocation is worth doing once the larger
+levers are in order: what signal the bidder receives, whether conversions
+arrive, whether the total budget pays back, and whether the channels cause
+the sales they are credited with.
+
 ![Average and next-euro return by channel](reports/average_vs_next_euro.svg)
 
 ## Run it
