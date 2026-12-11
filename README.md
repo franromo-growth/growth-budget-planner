@@ -32,7 +32,8 @@ true response curves are known, so the plan can be scored
 | Does the total budget pay back? | Not at the margin. The next euro takes 21 months against a limit of 18 months. No channel of five clearly passes |
 | Which channel is the open question? | LinkedIn, a third of the budget, takes 23 months even on its average euro |
 | What should change now? | 11 campaigns down a step and 1 up. €140 a day is freed, €7 is re-spent and €133 is kept: 6.8% less spend for 2.8% less attributed value |
-| Which campaigns deserve a rise and cannot take it? | 2. One search campaign loses its impressions to rank, one Meta campaign has used up its audience |
+| Which campaigns deserve a rise and cannot take it? | 2. One search campaign loses its impressions to rank, one Meta campaign has used up its audience. There the lever is the bid, the ad and the audience, not the budget |
+| Where is the room to grow? | Generic search, the only channel whose next euro pays back on the central estimate. The report proposes raising it by 30% in Germany and France as a test, from €341 to €444 a day, against the other markets |
 
 Each euro the plan stops spending was returning €0.52, against the €0.91 a
 euro needs to pay back in 18 months. Scored against the true curves,
@@ -179,8 +180,9 @@ the method, what each one costs and what was left out. The short version:
 - **The expected gain is optimistic.** It is computed on the same data
   that picked the campaigns.
 - **The bar is an assumption.** 18 months, an 80% gross margin, contracts
-  that renew and media cost alone. Change them in `config.toml` and the
-  plan changes with them.
+  that renew and media cost alone. With sales and marketing costing as much
+  again as the media, the next euro would take 41 months instead of 21.
+  Change them in `config.toml` and the plan changes with them.
 - **No effects between channels**, no sales capacity, no creative fatigue.
   The demand index is itself partly the work of Meta and LinkedIn, so the
   plan leans the way last click always leans: towards search.
@@ -208,7 +210,21 @@ the method, what each one costs and what was left out. The short version:
 | `reports/` | The committed report, plan and charts |
 | `tests/` | 106 tests, including the checks against the truth |
 
+## How it was built
+
+This repo is also an example of how I work with AI. I wrote the brief,
+decided the method and what to plant in the data, and directed Claude Code
+through the build. When reviews found a flaw, I decided what to change and
+what to leave, and the reasons are in [docs/decisions.md](docs/decisions.md). Most of the code is
+Claude's. The method and the decisions are mine.
+
+## Related
+
+Same company, same data: [crm-to-bidding](https://github.com/franromo-growth/crm-to-bidding)
+turns CRM revenue into conversion values, and [paid-media-skills](https://github.com/franromo-growth/paid-media-skills)
+runs the weekly reviews as read-only agents. The rules behind all three are
+in [growth-operating-manual](https://github.com/franromo-growth/growth-operating-manual).
+
 ## Licence
 
-MIT. Part of a set of four repos on the same fictional company; the others
-will be linked here as they are published.
+MIT.

@@ -377,8 +377,9 @@ budget and held the total fixed. Its own payback table then said that the
 budget failed at the margin, and its plan could only shuffle money between
 campaigns that failed. A reviewer put it plainly: the plan and the verdict
 answered different questions. With the bar, they answer the same one. In
-the committed report 12 campaigns give a step, one campaign clears the bar
-with room, and €133 a day of €1,950 is kept. Each euro kept was returning
+the committed report 12 campaigns fall below the bar and 11 give a step
+(the twelfth is already at the lowest spend seen), one campaign clears the
+bar with room, and €133 a day of €1,950 is kept. Each euro kept was returning
 €0.52.
 
 **What it costs.** The bar is an assumption: the limit, the margin, renewal

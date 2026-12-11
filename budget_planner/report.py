@@ -187,6 +187,13 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"takes {same['months']:.0f} ({same['months_low']:.0f} to {same['months_high']:.0f}), "
         f"{verdict} the {limit}-month limit. "
         + (
+            f"That counts media alone: with sales and marketing costing "
+            f"{eur(config['payback']['other_cost_per_media_euro'], 2)} per euro of media, it "
+            f"would take {same['months_full_cost']:.0f}. "
+            if config["payback"].get("other_cost_per_media_euro")
+            else ""
+        )
+        + (
             "There is room to grow the total."
             if same["pays_back"]
             else "The case for growing the total budget is not there."

@@ -59,6 +59,9 @@ def payback(plan: Plan, median_days_to_win: float, config: dict) -> list[dict]:
                 months_low=months(quantile(draws, 0.9)),
                 months_high=months(quantile(draws, 0.1)),
                 pays_back=months(point) <= settings["max_months"],
+                months_full_cost=months(
+                    point / (1 + settings.get("other_cost_per_media_euro", 0.0))
+                ),
                 outside_observed=outside / budget,
             )
         )

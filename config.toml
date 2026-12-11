@@ -76,6 +76,10 @@ weeks = 8
 [payback]
 gross_margin = 0.80
 max_months = 18
+# The test above counts media alone. In B2B the sales and marketing time and
+# tools behind each new customer often cost as much again. The report shows
+# what the verdict becomes at this many euros of other cost per euro of media.
+other_cost_per_media_euro = 1.0
 scenarios = [-0.20, 0.0, 0.20]
 
 [check]
