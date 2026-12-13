@@ -48,9 +48,9 @@ is well estimated per campaign.
 **Left out.** A full hierarchical model with partial pooling. It is harder
 to explain and, in the standard library, harder to get right. The price of
 the simpler choice is stated: when small markets saturate sooner than large
-ones, 192 of 215 moves go the right way, against 207 of 215 under ideal
+ones, 186 of 198 moves go the right way, against 199 of 213 under ideal
 rules. A channel present in one market (Microsoft Search here) has nothing to
-borrow from and gets a wide range, 0.05 to 0.79.
+borrow from and gets a wide range, 0.05 to 0.78.
 
 ## 4. The value of a lead comes from the CRM, corrected by channel in two steps
 
@@ -65,13 +65,12 @@ from another, and a plan that ignored it would overfund channels with cheap,
 weak leads. Won deals alone are too few to measure it: 2 to 55 a channel.
 Most of the difference shows earlier, at the MQL step, where there are 31 to
 824 records a channel. Meta's leads become MQLs far less often than their
-profile predicts (382 against 546), and that is measured well.
+profile predicts (391 against 547), and that is measured well.
 
 **What it costs.** The correction goes the right way and stops short. Meta's
-ratio is 0.65 where the truth is 0.50; brand's is 1.20 where the truth is
+ratio is 0.64 where the truth is 0.50; brand's is 1.20 where the truth is
 1.82. In the committed report every move still goes the right way; on the
-eight other versions, fewer do once the true value of a lead is used (82 of
-94 against 86 of 94). The later steps of the funnel simply do not hold enough
+eight other versions, fewer do once the true value of a lead is used (108 of 116 against 114 of 116). The later steps of the funnel simply do not hold enough
 deals to say more.
 
 **Left out.** A ratio per campaign, and recent leads: only leads older than
@@ -104,7 +103,7 @@ either threshold is labelled "borderline" and stays too.
 
 **Why.** Returns are estimates. A plan that moves everything also moves the
 campaigns it cannot rank, and each move has a cost the numbers do not show:
-the platform relearns, and someone has to explain the change. At 70%, all
+delivery shifts for days, and someone has to explain the change. At 70%, all
 12 campaigns moved in the committed report go the right way, and 108 of 116
 across eight other versions of the data.
 
@@ -127,8 +126,7 @@ return.
 **Chosen.** A move is at most 15% of the campaign's budget and never leaves
 the range between the 10th and 90th percentile of its weekly spend.
 
-**Why.** Two different reasons. Platforms relearn after a large budget
-change, so a small step costs less. And the curve says little outside the
+**Why.** Two different reasons. A large budget change moves delivery for days and blurs what caused the result, and on Meta it can restart learning, so a small step costs less. And the curve says little outside the
 spend it was fitted on. A wider step gains more on paper, and is exactly
 where the paper is least reliable.
 
@@ -146,7 +144,7 @@ spend that follows demand, and small markets that saturate sooner.
 **Why.** Tallybrook's data was generated with the same kind of curve the
 planner fits, and one dataset can be lucky: the committed one is. Doing well
 there shows the code is right, not that the method is. The hard cases show
-what holds (the direction of the moves, in 89% to 98% of cases) and what
+what holds (the direction of the moves, in 71% to 96% of cases) and what
 does not (the promised size: the plan expects up to 1.8 times what it
 delivers, and most when spend follows demand).
 
@@ -223,7 +221,7 @@ incrementality question and need other data.
 ## 12. No dependencies, synthetic data with planted problems
 
 **Chosen.** Python's standard library only. The data is the fictional
-company shared by the four repositories of this portfolio, with budget
+company shared by the three code repositories of this portfolio, with budget
 problems built in: one budget split copied to every market although a lead
 costs up to 50% more or 40% less from one to the next, demand that moves
 with the calendar and pulls search spend with it, brand search and
@@ -340,11 +338,10 @@ estimates.
   otherwise it is "not established". When the test fails even with a fifth
   less budget, the report says the budget is too large at the margin, and
   names the channels that fail on their average euro.
-- Campaigns raised in a channel whose spend follows demand are labelled
-  "increase, as a test".
+- Campaigns raised in a channel whose spend follows demand are labelled "increase, on lost impressions": they rise on their platform's evidence of room, not on the curve, and stay out of the comparison in the channel's test.
 - A short list of tests: a second brand holdout, a first retargeting
   holdout, and one larger move in the flagged channel, in its two largest
-  markets against the others.
+  markets against the markets the plan leaves alone.
 
 **Why.** An earlier version stopped one step short. It said the case for
 growing the budget was not there, when its own table failed at every size.

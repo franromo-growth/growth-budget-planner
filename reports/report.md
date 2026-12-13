@@ -11,7 +11,7 @@ Every return in this report is annual contract value that the CRM attributes to 
 - Expected effect: -2.8% attributed contract value for 6.8% less spend. Each euro kept was returning €0.52, against the €0.91 a euro needs to pay back in 18 months. Counting the money kept at that rate, the net gain is +2.1% (+1.2% to +2.8%), about €18,863 a year. It is an optimistic estimate: section 8 scores it against the truth.
 - The average return overstates what more budget would bring: across the channels the plan can move, by a factor of 1.3 to 1.9.
 - Google Search, brand shows the best return, €4.54 per euro, and it is the figure to trust least. When it was switched off in FR for 8 weeks, about 88% of its clicks (60% to 115%) arrived anyway through the organic result (section 9).
-- Brand search and retargeting aside, the average euro pays back in 16 months. The next euro takes 21 (18 to 25), beyond the 18-month limit. That counts media alone: with sales and marketing costing €1.00 per euro of media, it would take 41. The case for growing the total budget is not there. It fails with 20% less budget too, so by this test the budget is too large at the margin, and no channel clearly passes on its own. LinkedIn does not pay back in time even on the average euro (section 5).
+- Brand search and retargeting aside, the average euro pays back in 16 months. The next euro takes 21 (18 to 25), beyond the 18-month limit. That counts media alone, as if sales had room for the extra customers: with sales and marketing costing €1.00 per euro of media, it would take 41. The case for growing the total budget is not there. It fails with 20% less budget too, so by this test the budget is too large at the margin, and no channel clearly passes on its own. LinkedIn does not pay back in time even on the average euro (section 5).
 - The moves cannot be judged by lead counts: a step is smaller than the week-to-week noise. Section 6 says what to watch instead, and proposes three tests that would settle more, sooner.
 - Scored against the true curves and the true value of a lead, the plan delivers a net gain of +2.79% and moves 12 of 12 campaigns in the right direction. Sorting campaigns by average return and holding the total fixed delivers +1.30%. Section 8 says where the difference comes from, and what the curves do not add.
 
@@ -88,7 +88,7 @@ A good return is not enough to raise a budget: the platform must have somewhere 
 
 | Campaign | Average euro | Next euro (80% range) | Chance it clears the bar | Decision | Spend a day | What its platform reports |
 |---|---|---|---|---|---|---|
-| `be_google_search_generic` | €1.93 | €1.45 (1.01 to 2.00) | 96% | Increase, as a test | €46 → €53 | impression share 30%, lost to budget 45%, to rank 25% |
+| `be_google_search_generic` | €1.93 | €1.45 (1.01 to 2.00) | 96% | Increase, on lost impressions | €46 → €53 | impression share 30%, lost to budget 45%, to rank 25% |
 | `es_google_search_generic` | €1.66 | €1.25 (0.85 to 1.69) | 85% | Cannot rise | €65 | impression share 36%, lost to budget 5%, to rank 60%: loses impressions to rank, not to budget |
 | `es_meta` | €2.00 | €1.23 (0.78 to 1.79) | 78% | Cannot rise | €33 | audience reached 86%, frequency 4.3 a week: has already reached most of its audience |
 | `nl_google_pmax` | €1.14 | €0.76 (0.49 to 1.11) | 25% | Decrease | €20 → €17 | spends 97% of its budget |
@@ -126,7 +126,7 @@ A good return is not enough to raise a budget: the platform must have somewhere 
 | `fr_linkedin_retargeting` | €0.75 | Not read |  | Not moved | €12 | audience reached 84%, frequency 4.1 a week |
 | `nl_linkedin` | €0.62 | €0.47 (0.28 to 0.73) | 3% | Not moved | €44 | audience reached 60%, frequency 2.6 a week |
 
-“Increase, as a test”: the channel's spend follows demand (section 2), so its curve is the least reliable here. Brand search and retargeting are held fixed for that reason. These campaigns are not, because their platform shows impressions lost to budget, which is evidence of room that does not come from the curve. The rise is still a test of the curve: make it as section 6 describes, in few markets and against the others.
+“Increase, on lost impressions”: the channel's spend follows demand (section 2), so its curve is the least reliable here, and brand search and retargeting are held fixed for that reason. These campaigns are not, because their platform shows impressions lost to budget: evidence of room that does not come from the curve. The rise rests on that evidence and is judged by whether the money was spent where the plan said. It is not a test of the curve, and the campaigns it moves stay out of the comparison in section 6.
 
 The demand index has a blind spot of its own. Organic clicks on the brand name are partly the work of Meta and LinkedIn. Holding them constant removes what those channels do through awareness, so the plan's direction, less LinkedIn and Meta and more search, is the one a last-click table always gives. Section 5 says what that means for the decision.
 
@@ -193,7 +193,7 @@ The plan's steps are small and slow to read. A few deliberate changes would sett
 |---|---|---|---|
 | A second brand holdout | Switch `de_google_search_brand` off for 8 weeks | Whether the result in FR holds in another market, and whether a competitor takes the ad's place | €33,433 a year of brand search spend |
 | A first retargeting holdout | Exclude half of the audience of `fr_meta_retargeting` for 8 weeks | How many of its leads come back without the ad. Nothing in this data measures it | €20,280 a year of retargeting spend |
-| One larger move in Google Search, generic, whose spend follows demand | Raise `de_google_search_generic` and `fr_google_search_generic` together from €341 to €444 a day, and leave the other markets of the channel as they are, to compare | The channel's elasticity. Leads should go from 14.5 to 17.6 a week, which takes about 15 weeks to read against the other markets | €186,431 a year of spend in the channel, whose payback verdict rests on that curve |
+| One larger move in Google Search, generic, whose spend follows demand | Raise `de_google_search_generic` and `fr_google_search_generic` together from €341 to €444 a day, and leave the markets of the channel the plan does not move as they are, to compare | The channel's elasticity. Leads should go from 14.5 to 17.6 a week, which takes about 15 weeks to read against those markets | €186,431 a year of spend in the channel, whose payback verdict rests on that curve |
 
 ## 7. If the plan used the platforms' own lead counts
 

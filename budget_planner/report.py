@@ -187,7 +187,8 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"takes {same['months']:.0f} ({same['months_low']:.0f} to {same['months_high']:.0f}), "
         f"{verdict} the {limit}-month limit. "
         + (
-            f"That counts media alone: with sales and marketing costing "
+            "That counts media alone, as if sales had room for the extra customers: "
+            f"with sales and marketing costing "
             f"{eur(config['payback']['other_cost_per_media_euro'], 2)} per euro of media, it "
             f"would take {same['months_full_cost']:.0f}. "
             if config["payback"].get("other_cost_per_media_euro")
@@ -498,11 +499,11 @@ def _tests_section(result: dict) -> list[str]:
                 [
                     f"One larger move in {channel(t['channel'])}, whose spend follows demand",
                     f"Raise {names} together from {eur(t['spend_before'])} to "
-                    f"{eur(t['spend_after'])} a day, and leave the other markets of the channel "
-                    "as they are, to compare",
+                    f"{eur(t['spend_after'])} a day, and leave the markets of the channel the plan "
+                    "does not move as they are, to compare",
                     f"The channel's elasticity. Leads should go from {t['leads_before']:.1f} "
                     f"to {t['leads_after']:.1f} a week, which takes about "
-                    f"{t['weeks_to_be_sure']:.0f} weeks to read against the other markets",
+                    f"{t['weeks_to_be_sure']:.0f} weeks to read against those markets",
                     f"{eur(t['stake'])} a year of spend in the channel, whose payback "
                     "verdict rests on that curve",
                 ]
@@ -569,7 +570,11 @@ def _plan_rows(plan, tested: set, held: dict) -> list[list[str]]:
                 f"({i.next_euro_low:.2f} to {i.next_euro_high:.2f})",
                 "" if i.channel in held else pct(i.probability_above),
                 DECISION[i.decision]
-                + (", as a test" if i.decision == "increase" and i.channel in tested else ""),
+                + (
+                    ", on lost impressions"
+                    if i.decision == "increase" and i.channel in tested
+                    else ""
+                ),
                 change,
                 headroom.reading(i.delivery)
                 + (f": {headroom.BRAKES[i.brake]}" if i.brake and not i.fixed else ""),
@@ -1115,12 +1120,13 @@ def render(result: dict) -> str:
     ]
     if any(i.decision == "increase" and i.channel in flagged_channels for i in plan.items):
         out += [
-            "“Increase, as a test”: the channel's spend follows demand (section 2), so its "
-            "curve is the least reliable here. Brand search and retargeting are held fixed "
-            "for that reason. These campaigns are not, because their platform shows "
-            "impressions lost to budget, which is evidence of room that does not come from "
-            "the curve. The rise is still a test of the curve: make it as section 6 "
-            "describes, in few markets and against the others.",
+            "“Increase, on lost impressions”: the channel's spend follows demand (section 2), "
+            "so its curve is the least reliable here, and brand search and retargeting are "
+            "held fixed for that reason. These campaigns are not, because their platform "
+            "shows impressions lost to budget: evidence of room that does not come from the "
+            "curve. The rise rests on that evidence and is judged by whether the money was "
+            "spent where the plan said. It is not a test of the curve, and the campaigns it "
+            "moves stay out of the comparison in section 6.",
             "",
             "The demand index has a blind spot of its own. Organic clicks on the brand name "
             "are partly the work of Meta and LinkedIn. Holding them constant removes what "

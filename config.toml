@@ -27,7 +27,8 @@ basis = "acv"            # the values in data/inputs/values.csv are annual contr
 [plan]
 min_leads_per_week = 1.0
 # A campaign moves only if the data says, with this probability, that its next
-# euro returns more (or less) than the next euro of the rest.
+# euro returns more (or less) than the yardstick below.
+
 # What a campaign's next euro is measured against. "payback": the return a euro
 # needs to come back within [payback] max_months; money freed from campaigns
 # below it is only re-spent on campaigns above it, and the rest is kept.
@@ -40,7 +41,8 @@ evidence = 0.70
 borderline = 0.04
 # Spend that follows the demand index more closely than this needs a test.
 follows_demand = 0.3
-# One step at a time: platforms relearn after a large budget change.
+# One step at a time: a large change moves delivery for days and blurs what
+# caused the result, and Meta can restart learning.
 step = 0.15
 # Never plan outside the weekly spend the campaign has actually seen.
 observed_low_percentile = 10
