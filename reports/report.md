@@ -6,7 +6,7 @@ Every return in this report is annual contract value that the CRM attributes to 
 
 ## In short
 
-- Of 37 campaigns, the data supports moving 12: 1 up and 11 down. 1 more should go down and are already at the lowest spend seen. 6 show no evidence either way and 13 are not moved on principle. €140 a day is freed, 7.2% of the budget: €7 is re-spent and €133 is kept, €48,539 a year.
+- Of 37 campaigns, the data supports moving 12: 1 up and 11 down. 1 more should go down and is already at the lowest spend seen. 6 show no evidence either way and 13 are not moved on principle. €140 a day is freed, 7.2% of the budget: €7 is re-spent and €133 is kept, €48,539 a year.
 - 2 more have the return to deserve a rise and no room to take it: `es_google_search_generic` loses impressions to rank, not to budget; `es_meta` has already reached most of its audience. There the lever is not the budget.
 - Expected effect: -2.8% attributed contract value for 6.8% less spend. Each euro kept was returning €0.52, against the €0.91 a euro needs to pay back in 18 months. Counting the money kept at that rate, the net gain is +2.1% (+1.2% to +2.8%), about €18,863 a year. It is an optimistic estimate: section 8 scores it against the truth.
 - The average return overstates what more budget would bring: across the channels the plan can move, by a factor of 1.3 to 1.9.
@@ -168,7 +168,7 @@ Scaling every campaign alike hides where the answer comes from. The same test ch
 
 The last column is scored against the true curves and the true value of a lead, which the planner never reads.
 
-0 of 5 channels clearly pass at the margin. Google Search, generic, 32% of this budget, passes on its central estimate, with a range that crosses the limit and on the curve this report trusts least (section 2). The move proposed in section 6 is the way to settle it. Performance Max, Meta fail on the central estimate, with a range that reaches the limit. In truth none passes. LinkedIn, 33% of this budget, does not pay back in 18 months even on its average euro.
+0 of 5 channels clearly pass at the margin. Google Search, generic, 32% of this budget, passes on its central estimate, with a range that crosses the limit and on the curve this report trusts least (section 2). The move proposed in section 6 is the way to settle it. Performance Max and Meta fail on the central estimate, with a range that reaches the limit. In truth none passes. LinkedIn, 33% of this budget, does not pay back in 18 months even on its average euro.
 
 What follows, stated plainly. By this test the budget is too large at the margin. The plan in section 4 applies the same test campaign by campaign: it lowers the ones whose next euro does not pay back, raises only the ones whose next euro does and that have room, and keeps the difference. One step at a time, so it says where the cut starts and not where it ends. And a channel that fails on its average euro is a decision for the business, not for a reallocation step: cut it, or defend it with evidence that a last-click table cannot give, such as a holdout by region. The verdict rests on the limit of 18 months, on contracts that renew, and on media cost alone. It also rests on last-click attribution, which is hardest on the channels that create demand for others to collect (section 10).
 

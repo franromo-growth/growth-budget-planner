@@ -27,7 +27,7 @@ true response curves are known, so the plan can be scored
 
 | Question | Answer in the committed report |
 |---|---|
-| Does brand search earn its €4.54 per euro? | No. Switched off in France for 8 weeks, 88% of its clicks (60% to 115%) arrived anyway. Its return is nearer €0.56 |
+| Does brand search earn its €4.54 per euro? | Mostly not. Switched off in France for 8 weeks, 88% of its clicks (60% to 115%, so possibly all of them) arrived anyway. Its return is nearer €0.56 |
 | What if budget follows the best average return? | It goes to brand search and retargeting. That promises +3.81% and delivers +0.12% |
 | Does the total budget pay back? | Not at the margin. The next euro takes 21 months against a limit of 18 months. No channel of five clearly passes |
 | Which channel is the open question? | LinkedIn, a third of the budget, takes 23 months even on its average euro |
@@ -35,12 +35,13 @@ true response curves are known, so the plan can be scored
 | Which campaigns deserve a rise and cannot take it? | 2. One search campaign loses its impressions to rank, one Meta campaign has used up its audience. There the lever is the bid, the ad and the audience, not the budget |
 | Where is the room to grow? | Generic search, the only channel whose next euro pays back on the central estimate. The report proposes raising it by 30% in Germany and France as a test, from €341 to €444 a day, against the markets the plan leaves alone |
 
-Each euro the plan stops spending was returning €0.52, against the €0.91 a
-euro needs to pay back in 18 months. Scored against the true curves,
-ceilings and lead values, which the planner never reads, and counting the
-money kept at that €0.91:
+Return here is first-year contract value per euro of media. A euro has to
+return €0.91 to pay back in 18 months, and the euros the plan stops spending
+were returning €0.52. To score the plan, each euro kept is credited at that
+€0.91, and the result is checked against the true curves, ceilings and lead
+values, which the planner never reads:
 
-| Check | This data | Average of eight other random versions |
+| Check | This data | Eight other random versions of the data |
 |---|---|---|
 | Moves in the right direction | 12 of 12 | 108 of 116 |
 | Net gain the plan expects | +2.10% | +2.35% |
@@ -130,7 +131,7 @@ python -m unittest discover -s tests
 
 ## Input data
 
-The CSV files described in [docs/data_contract.md](docs/data_contract.md), exported from the CRM or queried from the data warehouse.
+The CSV files described in [docs/data_contract.md](docs/data_contract.md): leads, stages and deals from the CRM or from a query on the data warehouse, spend and delivery from the ad platforms.
 The planner reads five of them: `campaigns.csv`, `daily_performance.csv`,
 `leads.csv`, `funnel_events.csv` and, for the comparison with platform
 counts, `platform_conversions.csv`. Two more are optional, and without
@@ -211,11 +212,11 @@ the method, what each one costs and what was left out. The short version:
 
 ## How it was built
 
-This repo is also an example of how I work with AI. I wrote the brief,
-decided the method and what to plant in the data, and directed Claude Code
-through the build. When reviews found a flaw, I decided what to change and
-what to leave, and the reasons are in [docs/decisions.md](docs/decisions.md). Most of the code is
-Claude's. The method and the decisions are mine.
+Built with Claude Code to my brief, in the same way as
+[crm-to-bidding](https://github.com/franromo-growth/crm-to-bidding#how-it-was-built):
+the method and the decisions are mine, most of the code is Claude's. What
+each review found, and what was changed or left, is in
+[docs/decisions.md](docs/decisions.md).
 
 ## Related
 

@@ -102,6 +102,11 @@ def _effect(plan, config: dict) -> str:
     )
 
 
+def _and(names: list[str]) -> str:
+    """'A', 'A and B', 'A, B and C'."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
     plan, config = result["plan"], result["config"]
     count = {d: sum(i.decision == d for i in plan.items) for d in DECISION}
@@ -111,7 +116,8 @@ def _in_short(result: dict, by_channel: list[dict]) -> list[str]:
         f"{sum(i.planned > i.current for i in moved)} up and "
         f"{sum(i.planned < i.current for i in moved)} down. "
         + (
-            f"{held} more should go down and are already at the lowest spend seen. "
+            f"{held} more should go down and "
+            f"{'is' if held == 1 else 'are'} already at the lowest spend seen. "
             if (
                 held := sum(i.decision == "decrease" and i.planned == i.current for i in plan.items)
             )
@@ -413,7 +419,7 @@ def _payback_by_channel(result: dict) -> list[str]:
     short = [channel(r["channel"]) for r in open_ if not r["pays_back"]]
     if short:
         conclusion += (
-            f" {', '.join(short)} fail{'s' if len(short) == 1 else ''} on the central "
+            f" {_and(short)} fail{'s' if len(short) == 1 else ''} on the central "
             "estimate, with a range that reaches the limit."
         )
     if truth:

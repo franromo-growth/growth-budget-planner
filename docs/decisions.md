@@ -221,7 +221,7 @@ incrementality question and need other data.
 ## 12. No dependencies, synthetic data with planted problems
 
 **Chosen.** Python's standard library only. The data is the fictional
-company shared by the three code repositories of this portfolio, with budget
+company shared by the three code repositories of this set, with budget
 problems built in: one budget split copied to every market although a lead
 costs up to 50% more or 40% less from one to the next, demand that moves
 with the calendar and pulls search spend with it, brand search and
