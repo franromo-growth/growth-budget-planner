@@ -130,7 +130,7 @@ python -m unittest discover -s tests
 
 ## Input data
 
-The CSV files described in [docs/data_contract.md](docs/data_contract.md).
+The CSV files described in [docs/data_contract.md](docs/data_contract.md), exported from the CRM or queried from the data warehouse.
 The planner reads five of them: `campaigns.csv`, `daily_performance.csv`,
 `leads.csv`, `funnel_events.csv` and, for the comparison with platform
 counts, `platform_conversions.csv`. Two more are optional, and without
